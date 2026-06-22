@@ -2,6 +2,7 @@ package com.bridgelabz.quantitymeasurement;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import static com.bridgelabz.quantitymeasurement.LengthUnit.*;
 
 class QuantityMeasurementAppTest {
 
@@ -139,6 +140,123 @@ class QuantityMeasurementAppTest {
     void testQuantityEquality_NullComparison() {
         Quantity q = new Quantity(1.0, "feet");
         assertNotEquals(null, q);
+    }
+
+    @Test
+    void testEquality_YardToYard_SameValue() {
+        Quantity q1 = new Quantity(1.0, YARDS);
+        Quantity q2 = new Quantity(1.0, YARDS);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_YardToYard_DifferentValue() {
+        Quantity q1 = new Quantity(1.0, YARDS);
+        Quantity q2 = new Quantity(2.0, YARDS);
+        assertNotEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_YardToFeet_EquivalentValue() {
+        Quantity q1 = new Quantity(1.0, YARDS);
+        Quantity q2 = new Quantity(3.0, FEET);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_FeetToYard_EquivalentValue() {
+        Quantity q1 = new Quantity(3.0, FEET);
+        Quantity q2 = new Quantity(1.0, YARDS);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_YardToInches_EquivalentValue() {
+        Quantity q1 = new Quantity(1.0, YARDS);
+        Quantity q2 = new Quantity(36.0, INCHES);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_InchesToYard_EquivalentValue() {
+        Quantity q1 = new Quantity(36.0, INCHES);
+        Quantity q2 = new Quantity(1.0, YARDS);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_YardToFeet_NonEquivalentValue() {
+        Quantity q1 = new Quantity(1.0, YARDS);
+        Quantity q2 = new Quantity(2.0, FEET);
+        assertNotEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_centimetersToInches_EquivalentValue() {
+        Quantity q1 = new Quantity(1.0, CENTIMETERS);
+        Quantity q2 = new Quantity(0.393701, INCHES);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_centimetersToFeet_NonEquivalentValue() {
+        Quantity q1 = new Quantity(1.0, CENTIMETERS);
+        Quantity q2 = new Quantity(1.0, FEET);
+        assertNotEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_MultiUnit_TransitiveProperty() {
+        Quantity a = new Quantity(1.0, YARDS);
+        Quantity b = new Quantity(3.0, FEET);
+        Quantity c = new Quantity(36.0, INCHES);
+        assertEquals(a, b);
+        assertEquals(b, c);
+        assertEquals(a, c);
+    }
+
+    @Test
+    void testEquality_YardWithNullUnit() {
+        assertThrows(IllegalArgumentException.class, () -> new Quantity(1.0, (LengthUnit) null));
+    }
+
+    @Test
+    void testEquality_YardSameReference() {
+        Quantity q = new Quantity(1.0, YARDS);
+        assertEquals(q, q);
+    }
+
+    @Test
+    void testEquality_YardNullComparison() {
+        Quantity q = new Quantity(1.0, YARDS);
+        assertNotEquals(null, q);
+    }
+
+    @Test
+    void testEquality_CentimetersWithNullUnit() {
+        assertThrows(IllegalArgumentException.class, () -> new Quantity(1.0, (LengthUnit) null));
+    }
+
+    @Test
+    void testEquality_CentimetersSameReference() {
+        Quantity q = new Quantity(1.0, CENTIMETERS);
+        assertEquals(q, q);
+    }
+
+    @Test
+    void testEquality_CentimetersNullComparison() {
+        Quantity q = new Quantity(1.0, CENTIMETERS);
+        assertNotEquals(null, q);
+    }
+
+    @Test
+    void testEquality_AllUnits_ComplexScenario() {
+        Quantity q1 = new Quantity(2.0, YARDS);
+        Quantity q2 = new Quantity(6.0, FEET);
+        Quantity q3 = new Quantity(72.0, INCHES);
+        assertEquals(q1, q2);
+        assertEquals(q2, q3);
+        assertEquals(q1, q3);
     }
 }
 

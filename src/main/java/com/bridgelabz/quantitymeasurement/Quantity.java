@@ -40,4 +40,9 @@ public class Quantity {
     public int hashCode() {
         return Double.hashCode(getValueInBaseUnit());
     }
+
+    @Override
+    public String toString() {
+        return "Quantity(" + value + ", " + unit + ")";
+    }
 }
