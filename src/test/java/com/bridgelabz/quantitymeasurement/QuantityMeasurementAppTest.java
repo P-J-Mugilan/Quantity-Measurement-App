@@ -75,4 +75,70 @@ class QuantityMeasurementAppTest {
         QuantityMeasurementApp.Inches inches = new QuantityMeasurementApp.Inches(1.0);
         assertNotEquals(feet, inches);
     }
+
+    @Test
+    void testEquality_FeetToFeet_SameValue() {
+        Quantity q1 = new Quantity(1.0, "feet");
+        Quantity q2 = new Quantity(1.0, "feet");
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_InchToInch_SameValue() {
+        Quantity q1 = new Quantity(1.0, "inch");
+        Quantity q2 = new Quantity(1.0, "inch");
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_FeetToInch_EquivalentValue() {
+        Quantity q1 = new Quantity(1.0, "feet");
+        Quantity q2 = new Quantity(12.0, "inch");
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_InchToFeet_EquivalentValue() {
+        Quantity q1 = new Quantity(12.0, "inch");
+        Quantity q2 = new Quantity(1.0, "feet");
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_FeetToFeet_DifferentValue() {
+        Quantity q1 = new Quantity(1.0, "feet");
+        Quantity q2 = new Quantity(2.0, "feet");
+        assertNotEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_InchToInch_DifferentValue() {
+        Quantity q1 = new Quantity(1.0, "inch");
+        Quantity q2 = new Quantity(2.0, "inch");
+        assertNotEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_InvalidUnit() {
+        assertThrows(IllegalArgumentException.class, () -> new Quantity(1.0, "invalid-unit"));
+    }
+
+    @Test
+    void testEquality_NullUnit() {
+        assertThrows(IllegalArgumentException.class, () -> new Quantity(1.0, (String) null));
+        assertThrows(IllegalArgumentException.class, () -> new Quantity(1.0, (LengthUnit) null));
+    }
+
+    @Test
+    void testQuantityEquality_SameReference() {
+        Quantity q = new Quantity(1.0, "feet");
+        assertEquals(q, q);
+    }
+
+    @Test
+    void testQuantityEquality_NullComparison() {
+        Quantity q = new Quantity(1.0, "feet");
+        assertNotEquals(null, q);
+    }
 }
+
