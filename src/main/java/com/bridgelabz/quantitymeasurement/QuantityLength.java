@@ -57,6 +57,34 @@ public class QuantityLength {
         return new QuantityLength(convertedValue, targetUnit);
     }
 
+    public QuantityLength add(QuantityLength other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Operand cannot be null");
+        }
+        return add(this, other, this.unit);
+    }
+
+    public static QuantityLength add(QuantityLength l1, QuantityLength l2, LengthUnit targetUnit) {
+        if (l1 == null || l2 == null || targetUnit == null) {
+            throw new IllegalArgumentException("Operands and target unit cannot be null");
+        }
+        double sum = add(l1.value, l1.unit, l2.value, l2.unit, targetUnit);
+        return new QuantityLength(sum, targetUnit);
+    }
+
+    public static double add(double v1, LengthUnit u1, double v2, LengthUnit u2, LengthUnit target) {
+        if (u1 == null || u2 == null || target == null) {
+            throw new IllegalArgumentException("Units cannot be null");
+        }
+        if (!Double.isFinite(v1) || !Double.isFinite(v2)) {
+            throw new IllegalArgumentException("Values must be finite numbers");
+        }
+        double v1InBase = v1 * u1.getConversionFactor();
+        double v2InBase = v2 * u2.getConversionFactor();
+        double sumInBase = v1InBase + v2InBase;
+        return sumInBase / target.getConversionFactor();
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

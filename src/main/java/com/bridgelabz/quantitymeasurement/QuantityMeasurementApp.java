@@ -71,11 +71,55 @@ public class QuantityMeasurementApp {
         return demonstrateLengthEquality(q1, q2);
     }
 
+    public static QuantityLength demonstrateLengthAddition(QuantityLength q1, QuantityLength q2) {
+        if (q1 == null) {
+            throw new IllegalArgumentException("Operand cannot be null");
+        }
+        return q1.add(q2);
+    }
+
+    private static String formatQuantity(QuantityLength q) {
+        if (q.getUnit() == LengthUnit.CENTIMETERS) {
+            double rounded = Math.round(q.getValue() * 100.0) / 100.0;
+            return "Quantity(~" + rounded + ", " + q.getUnit() + ")";
+        }
+        double val = q.getValue();
+        if (val == Math.floor(val)) {
+            return "Quantity(" + (int)val + ".0, " + q.getUnit() + ")";
+        }
+        return "Quantity(" + val + ", " + q.getUnit() + ")";
+    }
+
     public static void main(String[] args) {
-        System.out.println("Input: convert(1.0, FEET, INCHES) → Output: " + demonstrateLengthConversion(1.0, LengthUnit.FEET, LengthUnit.INCHES));
-        System.out.println("Input: convert(3.0, YARDS, FEET) → Output: " + demonstrateLengthConversion(3.0, LengthUnit.YARDS, LengthUnit.FEET));
-        System.out.println("Input: convert(36.0, INCHES, YARDS) → Output: " + demonstrateLengthConversion(36.0, LengthUnit.INCHES, LengthUnit.YARDS));
-        System.out.println("Input: convert(1.0, CENTIMETERS, INCHES) → Output: ~" + demonstrateLengthConversion(1.0, LengthUnit.CENTIMETERS, LengthUnit.INCHES));
-        System.out.println("Input: convert(0.0, FEET, INCHES) → Output: " + demonstrateLengthConversion(0.0, LengthUnit.FEET, LengthUnit.INCHES));
+        System.out.println("Input: add(Quantity(1.0, FEET), Quantity(2.0, FEET))");
+        System.out.println("Output: " + formatQuantity(demonstrateLengthAddition(new QuantityLength(1.0, LengthUnit.FEET), new QuantityLength(2.0, LengthUnit.FEET))));
+        System.out.println();
+
+        System.out.println("Input: add(Quantity(1.0, FEET), Quantity(12.0, INCHES))");
+        System.out.println("Output: " + formatQuantity(demonstrateLengthAddition(new QuantityLength(1.0, LengthUnit.FEET), new QuantityLength(12.0, LengthUnit.INCHES))));
+        System.out.println();
+
+        System.out.println("Input: add(Quantity(12.0, INCHES), Quantity(1.0, FEET))");
+        System.out.println("Output: " + formatQuantity(demonstrateLengthAddition(new QuantityLength(12.0, LengthUnit.INCHES), new QuantityLength(1.0, LengthUnit.FEET))));
+        System.out.println();
+
+        System.out.println("Input: add(Quantity(1.0, YARDS), Quantity(3.0, FEET))");
+        System.out.println("Output: " + formatQuantity(demonstrateLengthAddition(new QuantityLength(1.0, LengthUnit.YARDS), new QuantityLength(3.0, LengthUnit.FEET))));
+        System.out.println();
+
+        System.out.println("Input: add(Quantity(36.0, INCHES), Quantity(1.0, YARDS))");
+        System.out.println("Output: " + formatQuantity(demonstrateLengthAddition(new QuantityLength(36.0, LengthUnit.INCHES), new QuantityLength(1.0, LengthUnit.YARDS))));
+        System.out.println();
+
+        System.out.println("Input: add(Quantity(2.54, CENTIMETERS), Quantity(1.0, INCHES))");
+        System.out.println("Output: " + formatQuantity(demonstrateLengthAddition(new QuantityLength(2.54, LengthUnit.CENTIMETERS), new QuantityLength(1.0, LengthUnit.INCHES))));
+        System.out.println();
+
+        System.out.println("Input: add(Quantity(5.0, FEET), Quantity(0.0, INCHES))");
+        System.out.println("Output: " + formatQuantity(demonstrateLengthAddition(new QuantityLength(5.0, LengthUnit.FEET), new QuantityLength(0.0, LengthUnit.INCHES))));
+        System.out.println();
+
+        System.out.println("Input: add(Quantity(5.0, FEET), Quantity(-2.0, FEET))");
+        System.out.println("Output: " + formatQuantity(demonstrateLengthAddition(new QuantityLength(5.0, LengthUnit.FEET), new QuantityLength(-2.0, LengthUnit.FEET))));
     }
 }
