@@ -50,34 +50,32 @@ public class QuantityMeasurementApp {
         return new Inches(i1).equals(new Inches(i2));
     }
 
+    public static double demonstrateLengthConversion(double value, LengthUnit fromUnit, LengthUnit toUnit) {
+        return QuantityLength.convert(value, fromUnit, toUnit);
+    }
+
+    public static QuantityLength demonstrateLengthConversion(QuantityLength quantity, LengthUnit targetUnit) {
+        return quantity.convertTo(targetUnit);
+    }
+
+    public static boolean demonstrateLengthEquality(QuantityLength q1, QuantityLength q2) {
+        if (q1 == null) {
+            return q2 == null;
+        }
+        return q1.equals(q2);
+    }
+
+    public static boolean demonstrateLengthComparison(double v1, LengthUnit u1, double v2, LengthUnit u2) {
+        QuantityLength q1 = new QuantityLength(v1, u1);
+        QuantityLength q2 = new QuantityLength(v2, u2);
+        return demonstrateLengthEquality(q1, q2);
+    }
+
     public static void main(String[] args) {
-        Quantity q1 = new Quantity(1.0, LengthUnit.YARDS);
-        Quantity q2 = new Quantity(3.0, LengthUnit.FEET);
-        System.out.println("Input: " + q1 + " and " + q2);
-        System.out.println("Output: Equal (" + q1.equals(q2) + ")");
-        System.out.println();
-
-        Quantity q3 = new Quantity(1.0, LengthUnit.YARDS);
-        Quantity q4 = new Quantity(36.0, LengthUnit.INCHES);
-        System.out.println("Input: " + q3 + " and " + q4);
-        System.out.println("Output: Equal (" + q3.equals(q4) + ")");
-        System.out.println();
-
-        Quantity q5 = new Quantity(2.0, LengthUnit.YARDS);
-        Quantity q6 = new Quantity(2.0, LengthUnit.YARDS);
-        System.out.println("Input: " + q5 + " and " + q6);
-        System.out.println("Output: Equal (" + q5.equals(q6) + ")");
-        System.out.println();
-
-        Quantity q7 = new Quantity(2.0, LengthUnit.CENTIMETERS);
-        Quantity q8 = new Quantity(2.0, LengthUnit.CENTIMETERS);
-        System.out.println("Input: " + q7 + " and " + q8);
-        System.out.println("Output: Equal (" + q7.equals(q8) + ")");
-        System.out.println();
-
-        Quantity q9 = new Quantity(1.0, LengthUnit.CENTIMETERS);
-        Quantity q10 = new Quantity(0.393701, LengthUnit.INCHES);
-        System.out.println("Input: " + q9 + " and " + q10);
-        System.out.println("Output: Equal (" + q9.equals(q10) + ")");
+        System.out.println("Input: convert(1.0, FEET, INCHES) → Output: " + demonstrateLengthConversion(1.0, LengthUnit.FEET, LengthUnit.INCHES));
+        System.out.println("Input: convert(3.0, YARDS, FEET) → Output: " + demonstrateLengthConversion(3.0, LengthUnit.YARDS, LengthUnit.FEET));
+        System.out.println("Input: convert(36.0, INCHES, YARDS) → Output: " + demonstrateLengthConversion(36.0, LengthUnit.INCHES, LengthUnit.YARDS));
+        System.out.println("Input: convert(1.0, CENTIMETERS, INCHES) → Output: ~" + demonstrateLengthConversion(1.0, LengthUnit.CENTIMETERS, LengthUnit.INCHES));
+        System.out.println("Input: convert(0.0, FEET, INCHES) → Output: " + demonstrateLengthConversion(0.0, LengthUnit.FEET, LengthUnit.INCHES));
     }
 }

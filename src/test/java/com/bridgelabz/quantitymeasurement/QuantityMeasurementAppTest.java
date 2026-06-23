@@ -258,5 +258,81 @@ class QuantityMeasurementAppTest {
         assertEquals(q2, q3);
         assertEquals(q1, q3);
     }
+
+    @Test
+    void testConversion_FeetToInches() {
+        assertEquals(12.0, QuantityLength.convert(1.0, FEET, INCHES), 1e-6);
+    }
+
+    @Test
+    void testConversion_InchesToFeet() {
+        assertEquals(2.0, QuantityLength.convert(24.0, INCHES, FEET), 1e-6);
+    }
+
+    @Test
+    void testConversion_YardsToInches() {
+        assertEquals(36.0, QuantityLength.convert(1.0, YARDS, INCHES), 1e-6);
+    }
+
+    @Test
+    void testConversion_InchesToYards() {
+        assertEquals(2.0, QuantityLength.convert(72.0, INCHES, YARDS), 1e-6);
+    }
+
+    @Test
+    void testConversion_CentimetersToInches() {
+        assertEquals(1.0, QuantityLength.convert(2.54, CENTIMETERS, INCHES), 1e-6);
+    }
+
+    @Test
+    void testConversion_FeatToYard() {
+        assertEquals(2.0, QuantityLength.convert(6.0, FEET, YARDS), 1e-6);
+    }
+
+    @Test
+    void testConversion_RoundTrip_PreservesValue() {
+        double v = 15.0;
+        double converted = QuantityLength.convert(v, FEET, INCHES);
+        double roundTrip = QuantityLength.convert(converted, INCHES, FEET);
+        assertEquals(v, roundTrip, 1e-6);
+    }
+
+    @Test
+    void testConversion_ZeroValue() {
+        assertEquals(0.0, QuantityLength.convert(0.0, FEET, INCHES), 1e-6);
+    }
+
+    @Test
+    void testConversion_NegativeValue() {
+        assertEquals(-12.0, QuantityLength.convert(-1.0, FEET, INCHES), 1e-6);
+    }
+
+    @Test
+    void testConversion_InvalidUnit_Throws() {
+        assertThrows(IllegalArgumentException.class, () -> QuantityLength.convert(1.0, null, INCHES));
+        assertThrows(IllegalArgumentException.class, () -> QuantityLength.convert(1.0, FEET, null));
+    }
+
+    @Test
+    void testConversion_NaNOrInfinite_Throws() {
+        assertThrows(IllegalArgumentException.class, () -> QuantityLength.convert(Double.NaN, FEET, INCHES));
+        assertThrows(IllegalArgumentException.class, () -> QuantityLength.convert(Double.POSITIVE_INFINITY, FEET, INCHES));
+        assertThrows(IllegalArgumentException.class, () -> QuantityLength.convert(Double.NEGATIVE_INFINITY, FEET, INCHES));
+        assertThrows(IllegalArgumentException.class, () -> new QuantityLength(Double.NaN, FEET));
+    }
+
+    @Test
+    void testConversion_PrecisionTolerance() {
+        double result = QuantityLength.convert(1.0, CENTIMETERS, INCHES);
+        assertTrue(Math.abs(result - 0.393701) < 1e-6);
+    }
+
+    @Test
+    void testConvertToInstanceMethod() {
+        QuantityLength q = new QuantityLength(1.0, FEET);
+        QuantityLength converted = q.convertTo(INCHES);
+        assertEquals(INCHES, converted.getUnit());
+        assertEquals(12.0, converted.getValue(), 1e-6);
+    }
 }
 
