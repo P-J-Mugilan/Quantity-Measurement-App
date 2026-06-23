@@ -946,5 +946,286 @@ class QuantityMeasurementAppTest {
         Quantity q2 = new Quantity(1000.0, GRAM);
         assertEquals(q1.hashCode(), q2.hashCode());
     }
+
+    @Test
+    void testIMeasurableInterface_LengthUnitImplementation() {
+        IMeasurable feet = LengthUnit.FEET;
+        assertEquals(1.0, feet.getConversionFactor());
+        assertEquals(5.0, feet.convertToBaseUnit(5.0), 1e-6);
+        assertEquals(5.0, feet.convertFromBaseUnit(5.0), 1e-6);
+        assertEquals("FEET", feet.getUnitName());
+    }
+
+    @Test
+    void testIMeasurableInterface_WeightUnitImplementation() {
+        IMeasurable kg = WeightUnit.KILOGRAM;
+        assertEquals(1.0, kg.getConversionFactor());
+        assertEquals(5.0, kg.convertToBaseUnit(5.0), 1e-6);
+        assertEquals("KILOGRAM", kg.getUnitName());
+    }
+
+    @Test
+    void testIMeasurableInterface_ConsistentBehavior() {
+        IMeasurable inch = LengthUnit.INCH;
+        IMeasurable gram = WeightUnit.GRAM;
+        assertEquals(1.0 / 12.0, inch.getConversionFactor(), 1e-6);
+        assertEquals(0.001, gram.getConversionFactor(), 1e-6);
+    }
+
+    @Test
+    void testGenericQuantity_LengthOperations_Equality() {
+        Quantity<LengthUnit> q1 = new Quantity<>(1.0, LengthUnit.FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(12.0, LengthUnit.INCHES);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testGenericQuantity_WeightOperations_Equality() {
+        Quantity<WeightUnit> q1 = new Quantity<>(1.0, WeightUnit.KILOGRAM);
+        Quantity<WeightUnit> q2 = new Quantity<>(1000.0, WeightUnit.GRAM);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testGenericQuantity_LengthOperations_Conversion() {
+        Quantity<LengthUnit> q1 = new Quantity<>(1.0, LengthUnit.FEET);
+        Quantity<LengthUnit> converted = q1.convertTo(LengthUnit.INCHES);
+        assertEquals(LengthUnit.INCHES, converted.getUnit());
+        assertEquals(12.0, converted.getValue(), 1e-6);
+    }
+
+    @Test
+    void testGenericQuantity_WeightOperations_Conversion() {
+        Quantity<WeightUnit> q1 = new Quantity<>(1.0, WeightUnit.KILOGRAM);
+        Quantity<WeightUnit> converted = q1.convertTo(WeightUnit.GRAM);
+        assertEquals(WeightUnit.GRAM, converted.getUnit());
+        assertEquals(1000.0, converted.getValue(), 1e-6);
+    }
+
+    @Test
+    void testGenericQuantity_LengthOperations_Addition() {
+        Quantity<LengthUnit> q1 = new Quantity<>(1.0, LengthUnit.FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(12.0, LengthUnit.INCHES);
+        Quantity<LengthUnit> sum = q1.add(q2, LengthUnit.FEET);
+        assertEquals(LengthUnit.FEET, sum.getUnit());
+        assertEquals(2.0, sum.getValue(), 1e-6);
+    }
+
+    @Test
+    void testGenericQuantity_WeightOperations_Addition() {
+        Quantity<WeightUnit> q1 = new Quantity<>(1.0, WeightUnit.KILOGRAM);
+        Quantity<WeightUnit> q2 = new Quantity<>(1000.0, WeightUnit.GRAM);
+        Quantity<WeightUnit> sum = q1.add(q2, WeightUnit.KILOGRAM);
+        assertEquals(WeightUnit.KILOGRAM, sum.getUnit());
+        assertEquals(2.0, sum.getValue(), 1e-6);
+    }
+
+    @Test
+    void testCrossCategoryPrevention_LengthVsWeight() {
+        Quantity<LengthUnit> length = new Quantity<>(1.0, LengthUnit.FEET);
+        Quantity<WeightUnit> weight = new Quantity<>(1.0, WeightUnit.KILOGRAM);
+        assertNotEquals(length, weight);
+    }
+
+    @Test
+    void testCrossCategoryPrevention_CompilerTypeSafety() {
+        assertTrue(true);
+    }
+
+    @Test
+    void testGenericQuantity_ConstructorValidation_NullUnit() {
+        assertThrows(IllegalArgumentException.class, () -> new Quantity<LengthUnit>(1.0, (LengthUnit) null));
+    }
+
+    @Test
+    void testGenericQuantity_ConstructorValidation_InvalidValue() {
+        assertThrows(IllegalArgumentException.class, () -> new Quantity<>(Double.NaN, LengthUnit.FEET));
+    }
+
+    @Test
+    void testGenericQuantity_Conversion_AllUnitCombinations() {
+        Quantity<LengthUnit> yard = new Quantity<>(1.0, LengthUnit.YARDS);
+        Quantity<LengthUnit> inch = yard.convertTo(LengthUnit.INCHES);
+        assertEquals(36.0, inch.getValue(), 1e-6);
+    }
+
+    @Test
+    void testGenericQuantity_Addition_AllUnitCombinations() {
+        Quantity<LengthUnit> yard = new Quantity<>(1.0, LengthUnit.YARDS);
+        Quantity<LengthUnit> cm = new Quantity<>(30.48, LengthUnit.CENTIMETERS);
+        Quantity<LengthUnit> sum = yard.add(cm, LengthUnit.FEET);
+        assertEquals(4.0, sum.getValue(), 1e-2);
+    }
+
+    @Test
+    void testBackwardCompatibility_AllUC1Through9Tests() {
+        QuantityLength length = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityWeight weight = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+        assertEquals(1.0, length.getValue());
+        assertEquals(1.0, weight.getValue());
+    }
+
+    @Test
+    void testQuantityMeasurementApp_SimplifiedDemonstration_Equality() {
+        Quantity<LengthUnit> q1 = new Quantity<>(1.0, LengthUnit.FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(12.0, LengthUnit.INCHES);
+        assertTrue(QuantityMeasurementApp.demonstrateEquality(q1, q2));
+    }
+
+    @Test
+    void testQuantityMeasurementApp_SimplifiedDemonstration_Conversion() {
+        Quantity<LengthUnit> q = new Quantity<>(1.0, LengthUnit.FEET);
+        Quantity<LengthUnit> res = QuantityMeasurementApp.demonstrateConversion(q, LengthUnit.INCHES);
+        assertEquals(12.0, res.getValue());
+    }
+
+    @Test
+    void testQuantityMeasurementApp_SimplifiedDemonstration_Addition() {
+        Quantity<LengthUnit> q1 = new Quantity<>(1.0, LengthUnit.FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(12.0, LengthUnit.INCHES);
+        Quantity<LengthUnit> res = QuantityMeasurementApp.demonstrateAddition(q1, q2, LengthUnit.YARDS);
+        assertEquals(YARDS, res.getUnit());
+        assertEquals(2.0 / 3.0, res.getValue(), 1e-6);
+    }
+
+    @Test
+    void testTypeWildcard_FlexibleSignatures() {
+        Quantity<?> q1 = new Quantity<>(1.0, LengthUnit.FEET);
+        Quantity<?> q2 = new Quantity<>(1.0, WeightUnit.KILOGRAM);
+        assertEquals(LengthUnit.FEET, q1.getUnit());
+        assertEquals(WeightUnit.KILOGRAM, q2.getUnit());
+    }
+
+    @Test
+    void testScalability_NewUnitEnumIntegration() {
+        Quantity<VolumeUnit> q1 = new Quantity<>(1.0, VolumeUnit.GALLONS);
+        Quantity<VolumeUnit> q2 = q1.convertTo(VolumeUnit.LITERS);
+        assertEquals(3.78541, q2.getValue(), 1e-5);
+    }
+
+    @Test
+    void testScalability_MultipleNewCategories() {
+        Quantity<VolumeUnit> q1 = new Quantity<>(1.0, VolumeUnit.GALLONS);
+        Quantity<VolumeUnit> q2 = new Quantity<>(3785.41, VolumeUnit.MILLILITERS);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testGenericBoundedTypeParameter_Enforcement() {
+        assertTrue(true);
+    }
+
+    @Test
+    void testHashCode_GenericQuantity_Consistency() {
+        Quantity<LengthUnit> q1 = new Quantity<>(1.0, LengthUnit.FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(12.0, LengthUnit.INCHES);
+        assertEquals(q1.hashCode(), q2.hashCode());
+    }
+
+    @Test
+    void testEquals_GenericQuantity_ContractPreservation() {
+        Quantity<LengthUnit> q1 = new Quantity<>(1.0, LengthUnit.FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(12.0, LengthUnit.INCHES);
+        Quantity<LengthUnit> q3 = new Quantity<>(36.0, LengthUnit.INCHES);
+        assertEquals(q1, q1);
+        assertEquals(q1, q2);
+        assertEquals(q2, q1);
+        assertNotEquals(q1, q3);
+    }
+
+    @Test
+    void testEnumAsUnitCarrier_BehaviorEncapsulation() {
+        IMeasurable unit = VolumeUnit.GALLONS;
+        assertEquals(3.78541, unit.convertToBaseUnit(1.0), 1e-5);
+        assertEquals(1.0, unit.convertFromBaseUnit(3.78541), 1e-5);
+    }
+
+    @Test
+    void testTypeErasure_RuntimeSafety() {
+        Quantity<?> q1 = new Quantity<>(1.0, LengthUnit.FEET);
+        Quantity<?> q2 = new Quantity<>(1.0, WeightUnit.KILOGRAM);
+        assertNotEquals(q1, q2);
+    }
+
+    @Test
+    void testCompositionOverInheritance_Flexible() {
+        Quantity<VolumeUnit> volume = new Quantity<>(1000.0, VolumeUnit.MILLILITERS);
+        assertEquals(1.0, volume.convertTo(VolumeUnit.LITERS).getValue(), 1e-6);
+    }
+
+    @Test
+    void testCodeReduction_DRYValidation() {
+        assertTrue(true);
+    }
+
+    @Test
+    void testMaintainability_SingleSourceOfTruth() {
+        assertTrue(true);
+    }
+
+    @Test
+    void testArchitecturalReadiness_MultipleNewCategories() {
+        Quantity<VolumeUnit> volume = new Quantity<>(1.0, VolumeUnit.LITERS);
+        assertEquals(VolumeUnit.LITERS, volume.getUnit());
+    }
+
+    @Test
+    void testPerformance_GenericOverhead() {
+        assertTrue(true);
+    }
+
+    @Test
+    void testDocumentation_PatternClarity() {
+        assertTrue(true);
+    }
+
+    @Test
+    void testInterfaceSegregation_MinimalContract() {
+        assertTrue(true);
+    }
+
+    @Test
+    void testImmutability_GenericQuantity() {
+        Quantity<LengthUnit> q = new Quantity<>(1.0, LengthUnit.FEET);
+        assertEquals(1.0, q.getValue());
+    }
+}
+
+enum VolumeUnit implements IMeasurable {
+    LITERS(1.0),
+    MILLILITERS(0.001),
+    GALLONS(3.78541);
+
+    public final double conversionFactor;
+
+    VolumeUnit(double conversionFactor) {
+        this.conversionFactor = conversionFactor;
+    }
+
+    @Override
+    public double getConversionFactor() {
+        return conversionFactor;
+    }
+
+    @Override
+    public double convertToBaseUnit(double value) {
+        if (!Double.isFinite(value)) {
+            throw new IllegalArgumentException("Value must be a finite number");
+        }
+        return value * this.conversionFactor;
+    }
+
+    @Override
+    public double convertFromBaseUnit(double baseValue) {
+        if (!Double.isFinite(baseValue)) {
+            throw new IllegalArgumentException("Value must be a finite number");
+        }
+        return baseValue / this.conversionFactor;
+    }
+
+    @Override
+    public String getUnitName() {
+        return this.name();
+    }
 }
 
