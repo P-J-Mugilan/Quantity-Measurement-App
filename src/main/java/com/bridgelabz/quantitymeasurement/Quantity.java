@@ -39,6 +39,14 @@ public class Quantity<U extends IMeasurable> {
         }
 
         if (parsedUnit == null) {
+            try {
+                parsedUnit = VolumeUnit.fromString(unitStr);
+            } catch (IllegalArgumentException e) {
+                // ignore
+            }
+        }
+
+        if (parsedUnit == null) {
             throw new IllegalArgumentException("Unsupported unit: " + unitStr);
         }
 
@@ -83,6 +91,53 @@ public class Quantity<U extends IMeasurable> {
         double sumInBase = this.unit.convertToBaseUnit(this.value) + other.unit.convertToBaseUnit(other.value);
         double sumInTarget = sumInBase / targetUnit.getConversionFactor();
         return new Quantity<>(sumInTarget, targetUnit);
+    }
+
+    public Quantity<U> subtract(Quantity<U> other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Operand cannot be null");
+        }
+        return subtract(other, this.unit);
+    }
+
+    public Quantity<U> subtract(Quantity<U> other, U targetUnit) {
+        if (other == null) {
+            throw new IllegalArgumentException("Operand cannot be null");
+        }
+        if (targetUnit == null) {
+            throw new IllegalArgumentException("Target unit cannot be null");
+        }
+        if (this.unit.getClass() != other.unit.getClass()) {
+            throw new IllegalArgumentException("Incompatible measurement categories");
+        }
+        if (!Double.isFinite(this.value) || !Double.isFinite(other.value)) {
+            throw new IllegalArgumentException("Values must be finite numbers");
+        }
+        double baseDiff = this.unit.convertToBaseUnit(this.value) - other.unit.convertToBaseUnit(other.value);
+        double diffInTarget = baseDiff / targetUnit.getConversionFactor();
+        double roundedDiff = Math.round(diffInTarget * 100.0) / 100.0;
+        if (roundedDiff == 0.0 && diffInTarget != 0.0) {
+            roundedDiff = diffInTarget;
+        }
+        return new Quantity<>(roundedDiff, targetUnit);
+    }
+
+    public double divide(Quantity<U> other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Operand cannot be null");
+        }
+        if (this.unit.getClass() != other.unit.getClass()) {
+            throw new IllegalArgumentException("Incompatible measurement categories");
+        }
+        if (!Double.isFinite(this.value) || !Double.isFinite(other.value)) {
+            throw new IllegalArgumentException("Values must be finite numbers");
+        }
+        if (other.value == 0.0) {
+            throw new ArithmeticException("Division by zero");
+        }
+        double thisInBase = this.unit.convertToBaseUnit(this.value);
+        double otherInBase = other.unit.convertToBaseUnit(other.value);
+        return thisInBase / otherInBase;
     }
 
     @Override

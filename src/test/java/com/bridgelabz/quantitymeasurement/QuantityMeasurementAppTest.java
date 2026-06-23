@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static com.bridgelabz.quantitymeasurement.LengthUnit.*;
 import static com.bridgelabz.quantitymeasurement.WeightUnit.*;
+import static com.bridgelabz.quantitymeasurement.VolumeUnit.*;
 
 class QuantityMeasurementAppTest {
 
@@ -1185,47 +1186,333 @@ class QuantityMeasurementAppTest {
     }
 
     @Test
+    void testSubtraction_SameUnit_FeetMinusFeet() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(5.0, FEET);
+        Quantity<LengthUnit> result = q1.subtract(q2);
+        assertEquals(new Quantity<>(5.0, FEET), result);
+    }
+
+    @Test
+    void testSubtraction_SameUnit_LitreMinusLitre() {
+        Quantity<VolumeUnit> q1 = new Quantity<>(10.0, LITERS);
+        Quantity<VolumeUnit> q2 = new Quantity<>(3.0, LITERS);
+        Quantity<VolumeUnit> result = q1.subtract(q2);
+        assertEquals(new Quantity<>(7.0, LITERS), result);
+    }
+
+    @Test
+    void testSubtraction_CrossUnit_FeetMinusInches() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(6.0, INCHES);
+        Quantity<LengthUnit> result = q1.subtract(q2);
+        assertEquals(new Quantity<>(9.5, FEET), result);
+    }
+
+    @Test
+    void testSubtraction_CrossUnit_InchesMinusFeet() {
+        Quantity<LengthUnit> q1 = new Quantity<>(120.0, INCHES);
+        Quantity<LengthUnit> q2 = new Quantity<>(5.0, FEET);
+        Quantity<LengthUnit> result = q1.subtract(q2);
+        assertEquals(new Quantity<>(60.0, INCHES), result);
+    }
+
+    @Test
+    void testSubtraction_ExplicitTargetUnit_Feet() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(6.0, INCHES);
+        Quantity<LengthUnit> result = q1.subtract(q2, FEET);
+        assertEquals(new Quantity<>(9.5, FEET), result);
+    }
+
+    @Test
+    void testSubtraction_ExplicitTargetUnit_Inches() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(6.0, INCHES);
+        Quantity<LengthUnit> result = q1.subtract(q2, INCHES);
+        assertEquals(new Quantity<>(114.0, INCHES), result);
+    }
+
+    @Test
+    void testSubtraction_ExplicitTargetUnit_Millilitre() {
+        Quantity<VolumeUnit> q1 = new Quantity<>(5.0, LITERS);
+        Quantity<VolumeUnit> q2 = new Quantity<>(2.0, LITERS);
+        Quantity<VolumeUnit> result = q1.subtract(q2, MILLILITERS);
+        assertEquals(new Quantity<>(3000.0, MILLILITERS), result);
+    }
+
+    @Test
+    void testSubtraction_ResultingInNegative() {
+        Quantity<LengthUnit> q1 = new Quantity<>(5.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> result = q1.subtract(q2);
+        assertEquals(new Quantity<>(-5.0, FEET), result);
+    }
+
+    @Test
+    void testSubtraction_ResultingInZero() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(120.0, INCHES);
+        Quantity<LengthUnit> result = q1.subtract(q2);
+        assertEquals(new Quantity<>(0.0, FEET), result);
+    }
+
+    @Test
+    void testSubtraction_WithZeroOperand() {
+        Quantity<LengthUnit> q1 = new Quantity<>(5.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(0.0, INCHES);
+        Quantity<LengthUnit> result = q1.subtract(q2);
+        assertEquals(new Quantity<>(5.0, FEET), result);
+    }
+
+    @Test
+    void testSubtraction_WithNegativeValues() {
+        Quantity<LengthUnit> q1 = new Quantity<>(5.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(-2.0, FEET);
+        Quantity<LengthUnit> result = q1.subtract(q2);
+        assertEquals(new Quantity<>(7.0, FEET), result);
+    }
+
+    @Test
+    void testSubtraction_NonCommutative() {
+        Quantity<LengthUnit> a = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> b = new Quantity<>(5.0, FEET);
+        Quantity<LengthUnit> ab = a.subtract(b);
+        Quantity<LengthUnit> ba = b.subtract(a);
+        assertNotEquals(ab, ba);
+        assertEquals(new Quantity<>(5.0, FEET), ab);
+        assertEquals(new Quantity<>(-5.0, FEET), ba);
+    }
+
+    @Test
+    void testSubtraction_WithLargeValues() {
+        Quantity<WeightUnit> q1 = new Quantity<>(1e6, KILOGRAM);
+        Quantity<WeightUnit> q2 = new Quantity<>(5e5, KILOGRAM);
+        Quantity<WeightUnit> result = q1.subtract(q2);
+        assertEquals(new Quantity<>(5e5, KILOGRAM), result);
+    }
+
+    @Test
+    void testSubtraction_WithSmallValues() {
+        Quantity<LengthUnit> q1 = new Quantity<>(0.001, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(0.0005, FEET);
+        Quantity<LengthUnit> result = q1.subtract(q2);
+        assertEquals(new Quantity<>(0.0005, FEET), result);
+    }
+
+    @Test
+    void testSubtraction_NullOperand() {
+        Quantity<LengthUnit> q = new Quantity<>(10.0, FEET);
+        assertThrows(IllegalArgumentException.class, () -> q.subtract(null));
+    }
+
+    @Test
+    void testSubtraction_NullTargetUnit() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(5.0, FEET);
+        assertThrows(IllegalArgumentException.class, () -> q1.subtract(q2, null));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void testSubtraction_CrossCategory() {
+        Quantity rawFeet = new Quantity<>(10.0, FEET);
+        Quantity rawKg = new Quantity<>(5.0, KILOGRAM);
+        assertThrows(IllegalArgumentException.class, () -> rawFeet.subtract(rawKg));
+    }
+
+    @Test
+    void testSubtraction_AllMeasurementCategories() {
+        Quantity<LengthUnit> lResult = new Quantity<>(10.0, FEET).subtract(new Quantity<>(2.0, FEET));
+        Quantity<WeightUnit> wResult = new Quantity<>(10.0, KILOGRAM).subtract(new Quantity<>(2.0, KILOGRAM));
+        Quantity<VolumeUnit> vResult = new Quantity<>(10.0, LITERS).subtract(new Quantity<>(2.0, LITERS));
+        assertEquals(new Quantity<>(8.0, FEET), lResult);
+        assertEquals(new Quantity<>(8.0, KILOGRAM), wResult);
+        assertEquals(new Quantity<>(8.0, LITERS), vResult);
+    }
+
+    @Test
+    void testSubtraction_ChainedOperations() {
+        Quantity<LengthUnit> result = new Quantity<>(10.0, FEET)
+                .subtract(new Quantity<>(2.0, FEET))
+                .subtract(new Quantity<>(1.0, FEET));
+        assertEquals(new Quantity<>(7.0, FEET), result);
+    }
+
+    @Test
+    void testDivision_SameUnit_FeetDividedByFeet() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(2.0, FEET);
+        assertEquals(5.0, q1.divide(q2), 1e-6);
+    }
+
+    @Test
+    void testDivision_SameUnit_LitreDividedByLitre() {
+        Quantity<VolumeUnit> q1 = new Quantity<>(10.0, LITERS);
+        Quantity<VolumeUnit> q2 = new Quantity<>(5.0, LITERS);
+        assertEquals(2.0, q1.divide(q2), 1e-6);
+    }
+
+    @Test
+    void testDivision_CrossUnit_FeetDividedByInches() {
+        Quantity<LengthUnit> q1 = new Quantity<>(24.0, INCHES);
+        Quantity<LengthUnit> q2 = new Quantity<>(2.0, FEET);
+        assertEquals(1.0, q1.divide(q2), 1e-6);
+    }
+
+    @Test
+    void testDivision_CrossUnit_KilogramDividedByGram() {
+        Quantity<WeightUnit> q1 = new Quantity<>(2.0, KILOGRAM);
+        Quantity<WeightUnit> q2 = new Quantity<>(2000.0, GRAM);
+        assertEquals(1.0, q1.divide(q2), 1e-6);
+    }
+
+    @Test
+    void testDivision_RatioGreaterThanOne() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(2.0, FEET);
+        assertEquals(5.0, q1.divide(q2), 1e-6);
+    }
+
+    @Test
+    void testDivision_RatioLessThanOne() {
+        Quantity<LengthUnit> q1 = new Quantity<>(5.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(10.0, FEET);
+        assertEquals(0.5, q1.divide(q2), 1e-6);
+    }
+
+    @Test
+    void testDivision_RatioEqualToOne() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(10.0, FEET);
+        assertEquals(1.0, q1.divide(q2), 1e-6);
+    }
+
+    @Test
+    void testDivision_NonCommutative() {
+        Quantity<LengthUnit> a = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> b = new Quantity<>(5.0, FEET);
+        assertEquals(2.0, a.divide(b), 1e-6);
+        assertEquals(0.5, b.divide(a), 1e-6);
+    }
+
+    @Test
+    void testDivision_ByZero() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(0.0, FEET);
+        assertThrows(ArithmeticException.class, () -> q1.divide(q2));
+    }
+
+    @Test
+    void testDivision_WithLargeRatio() {
+        Quantity<WeightUnit> q1 = new Quantity<>(1e6, KILOGRAM);
+        Quantity<WeightUnit> q2 = new Quantity<>(1.0, KILOGRAM);
+        assertEquals(1e6, q1.divide(q2), 1e-6);
+    }
+
+    @Test
+    void testDivision_WithSmallRatio() {
+        Quantity<WeightUnit> q1 = new Quantity<>(1.0, KILOGRAM);
+        Quantity<WeightUnit> q2 = new Quantity<>(1e6, KILOGRAM);
+        assertEquals(1e-6, q1.divide(q2), 1e-12);
+    }
+
+    @Test
+    void testDivision_NullOperand() {
+        Quantity<LengthUnit> q = new Quantity<>(10.0, FEET);
+        assertThrows(IllegalArgumentException.class, () -> q.divide(null));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void testDivision_CrossCategory() {
+        Quantity rawFeet = new Quantity<>(10.0, FEET);
+        Quantity rawKg = new Quantity<>(5.0, KILOGRAM);
+        assertThrows(IllegalArgumentException.class, () -> rawFeet.divide(rawKg));
+    }
+
+    @Test
+    void testDivision_AllMeasurementCategories() {
+        Quantity<LengthUnit> l1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> l2 = new Quantity<>(2.0, FEET);
+        Quantity<WeightUnit> w1 = new Quantity<>(10.0, KILOGRAM);
+        Quantity<WeightUnit> w2 = new Quantity<>(2.0, KILOGRAM);
+        Quantity<VolumeUnit> v1 = new Quantity<>(10.0, LITERS);
+        Quantity<VolumeUnit> v2 = new Quantity<>(2.0, LITERS);
+        assertEquals(5.0, l1.divide(l2), 1e-6);
+        assertEquals(5.0, w1.divide(w2), 1e-6);
+        assertEquals(5.0, v1.divide(v2), 1e-6);
+    }
+
+    @Test
+    void testDivision_Associativity() {
+        Quantity<LengthUnit> a = new Quantity<>(100.0, FEET);
+        Quantity<LengthUnit> b = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> c = new Quantity<>(2.0, FEET);
+
+        double lhs = a.divide(b) / c.getValue(); // (100 / 10) / 2 = 5.0
+        double rhs = a.getValue() / b.divide(c); // 100 / (10 / 2) = 20.0
+        assertNotEquals(lhs, rhs, 1e-6);
+        assertEquals(5.0, lhs, 1e-6);
+        assertEquals(20.0, rhs, 1e-6);
+    }
+
+    @Test
+    void testSubtractionAndDivision_Integration() {
+        Quantity<LengthUnit> a = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> b = new Quantity<>(2.0, FEET);
+        Quantity<LengthUnit> c = new Quantity<>(4.0, FEET);
+
+        double result = a.subtract(b).divide(c);
+        assertEquals(2.0, result, 1e-6);
+    }
+
+    @Test
+    void testSubtractionAddition_Inverse() {
+        Quantity<LengthUnit> a = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> b = new Quantity<>(2.0, FEET);
+        Quantity<LengthUnit> result = a.add(b).subtract(b);
+        assertEquals(a, result);
+    }
+
+    @Test
+    void testSubtraction_Immutability() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(3.0, FEET);
+        q1.subtract(q2);
+        assertEquals(10.0, q1.getValue());
+        assertEquals(3.0, q2.getValue());
+    }
+
+    @Test
+    void testDivision_Immutability() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(2.0, FEET);
+        q1.divide(q2);
+        assertEquals(10.0, q1.getValue());
+        assertEquals(2.0, q2.getValue());
+    }
+
+    @Test
+    void testSubtraction_PrecisionAndRounding() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(2.3456, FEET);
+        Quantity<LengthUnit> result = q1.subtract(q2);
+        assertEquals(7.65, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testDivision_PrecisionHandling() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(3.0, FEET);
+        double result = q1.divide(q2);
+        assertEquals(3.3333333333333335, result, 1e-12);
+    }
+
+    @Test
     void testImmutability_GenericQuantity() {
         Quantity<LengthUnit> q = new Quantity<>(1.0, LengthUnit.FEET);
         assertEquals(1.0, q.getValue());
-    }
-}
-
-enum VolumeUnit implements IMeasurable {
-    LITERS(1.0),
-    MILLILITERS(0.001),
-    GALLONS(3.78541);
-
-    public final double conversionFactor;
-
-    VolumeUnit(double conversionFactor) {
-        this.conversionFactor = conversionFactor;
-    }
-
-    @Override
-    public double getConversionFactor() {
-        return conversionFactor;
-    }
-
-    @Override
-    public double convertToBaseUnit(double value) {
-        if (!Double.isFinite(value)) {
-            throw new IllegalArgumentException("Value must be a finite number");
-        }
-        return value * this.conversionFactor;
-    }
-
-    @Override
-    public double convertFromBaseUnit(double baseValue) {
-        if (!Double.isFinite(baseValue)) {
-            throw new IllegalArgumentException("Value must be a finite number");
-        }
-        return baseValue / this.conversionFactor;
-    }
-
-    @Override
-    public String getUnitName() {
-        return this.name();
     }
 }
 
