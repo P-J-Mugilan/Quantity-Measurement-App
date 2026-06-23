@@ -1,5 +1,7 @@
 package com.bridgelabz.quantitymeasurement;
 
+import java.util.function.DoubleBinaryOperator;
+
 public class Quantity<U extends IMeasurable> {
     protected final double value;
     protected final U unit;
@@ -75,46 +77,24 @@ public class Quantity<U extends IMeasurable> {
     }
 
     public Quantity<U> add(Quantity<U> other) {
-        if (other == null) {
-            throw new IllegalArgumentException("Operand cannot be null");
-        }
         return add(other, this.unit);
     }
 
     public Quantity<U> add(Quantity<U> other, U targetUnit) {
-        if (other == null) {
-            throw new IllegalArgumentException("Operand cannot be null");
-        }
-        if (targetUnit == null) {
-            throw new IllegalArgumentException("Target unit cannot be null");
-        }
-        double sumInBase = this.unit.convertToBaseUnit(this.value) + other.unit.convertToBaseUnit(other.value);
+        validateArithmeticOperands(other, targetUnit, true);
+        double sumInBase = performBaseArithmetic(other, ArithmeticOperation.ADD);
         double sumInTarget = sumInBase / targetUnit.getConversionFactor();
         return new Quantity<>(sumInTarget, targetUnit);
     }
 
     public Quantity<U> subtract(Quantity<U> other) {
-        if (other == null) {
-            throw new IllegalArgumentException("Operand cannot be null");
-        }
         return subtract(other, this.unit);
     }
 
     public Quantity<U> subtract(Quantity<U> other, U targetUnit) {
-        if (other == null) {
-            throw new IllegalArgumentException("Operand cannot be null");
-        }
-        if (targetUnit == null) {
-            throw new IllegalArgumentException("Target unit cannot be null");
-        }
-        if (this.unit.getClass() != other.unit.getClass()) {
-            throw new IllegalArgumentException("Incompatible measurement categories");
-        }
-        if (!Double.isFinite(this.value) || !Double.isFinite(other.value)) {
-            throw new IllegalArgumentException("Values must be finite numbers");
-        }
-        double baseDiff = this.unit.convertToBaseUnit(this.value) - other.unit.convertToBaseUnit(other.value);
-        double diffInTarget = baseDiff / targetUnit.getConversionFactor();
+        validateArithmeticOperands(other, targetUnit, true);
+        double diffInBase = performBaseArithmetic(other, ArithmeticOperation.SUBTRACT);
+        double diffInTarget = diffInBase / targetUnit.getConversionFactor();
         double roundedDiff = Math.round(diffInTarget * 100.0) / 100.0;
         if (roundedDiff == 0.0 && diffInTarget != 0.0) {
             roundedDiff = diffInTarget;
@@ -123,8 +103,37 @@ public class Quantity<U extends IMeasurable> {
     }
 
     public double divide(Quantity<U> other) {
+        validateArithmeticOperands(other, null, false);
+        return performBaseArithmetic(other, ArithmeticOperation.DIVIDE);
+    }
+
+    private enum ArithmeticOperation {
+        ADD((left, right) -> left + right),
+        SUBTRACT((left, right) -> left - right),
+        DIVIDE((left, right) -> {
+            if (right == 0.0) {
+                throw new ArithmeticException("Division by zero");
+            }
+            return left / right;
+        });
+
+        private final DoubleBinaryOperator operator;
+
+        ArithmeticOperation(DoubleBinaryOperator operator) {
+            this.operator = operator;
+        }
+
+        public double compute(double left, double right) {
+            return operator.applyAsDouble(left, right);
+        }
+    }
+
+    private void validateArithmeticOperands(Quantity<U> other, U targetUnit, boolean targetUnitRequired) {
         if (other == null) {
             throw new IllegalArgumentException("Operand cannot be null");
+        }
+        if (targetUnitRequired && targetUnit == null) {
+            throw new IllegalArgumentException("Target unit cannot be null");
         }
         if (this.unit.getClass() != other.unit.getClass()) {
             throw new IllegalArgumentException("Incompatible measurement categories");
@@ -132,12 +141,12 @@ public class Quantity<U extends IMeasurable> {
         if (!Double.isFinite(this.value) || !Double.isFinite(other.value)) {
             throw new IllegalArgumentException("Values must be finite numbers");
         }
-        if (other.value == 0.0) {
-            throw new ArithmeticException("Division by zero");
-        }
+    }
+
+    private double performBaseArithmetic(Quantity<U> other, ArithmeticOperation operation) {
         double thisInBase = this.unit.convertToBaseUnit(this.value);
         double otherInBase = other.unit.convertToBaseUnit(other.value);
-        return thisInBase / otherInBase;
+        return operation.compute(thisInBase, otherInBase);
     }
 
     @Override

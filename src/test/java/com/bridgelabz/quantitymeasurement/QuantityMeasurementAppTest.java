@@ -1,6 +1,7 @@
 package com.bridgelabz.quantitymeasurement;
 
 import org.junit.jupiter.api.Test;
+import java.util.function.DoubleBinaryOperator;
 import static org.junit.jupiter.api.Assertions.*;
 import static com.bridgelabz.quantitymeasurement.LengthUnit.*;
 import static com.bridgelabz.quantitymeasurement.WeightUnit.*;
@@ -1507,6 +1508,174 @@ class QuantityMeasurementAppTest {
         Quantity<LengthUnit> q2 = new Quantity<>(3.0, FEET);
         double result = q1.divide(q2);
         assertEquals(3.3333333333333335, result, 1e-12);
+    }
+
+    @Test
+    void testRefactoring_Add_DelegatesViaHelper() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(12.0, INCHES);
+        Quantity<LengthUnit> result = q1.add(q2, FEET);
+        assertEquals(11.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testRefactoring_Subtract_DelegatesViaHelper() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(12.0, INCHES);
+        Quantity<LengthUnit> result = q1.subtract(q2, FEET);
+        assertEquals(9.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testRefactoring_Divide_DelegatesViaHelper() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(2.0, FEET);
+        assertEquals(5.0, q1.divide(q2), 1e-6);
+    }
+
+    @Test
+    void testValidation_NullOperand_ConsistentAcrossOperations() {
+        Quantity<LengthUnit> q = new Quantity<>(10.0, FEET);
+        Exception ex1 = assertThrows(IllegalArgumentException.class, () -> q.add(null));
+        Exception ex2 = assertThrows(IllegalArgumentException.class, () -> q.subtract(null));
+        Exception ex3 = assertThrows(IllegalArgumentException.class, () -> q.divide(null));
+        assertEquals("Operand cannot be null", ex1.getMessage());
+        assertEquals("Operand cannot be null", ex2.getMessage());
+        assertEquals("Operand cannot be null", ex3.getMessage());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void testValidation_CrossCategory_ConsistentAcrossOperations() {
+        Quantity rawFeet = new Quantity<>(10.0, FEET);
+        Quantity rawKg = new Quantity<>(5.0, KILOGRAM);
+        Exception ex1 = assertThrows(IllegalArgumentException.class, () -> rawFeet.add(rawKg));
+        Exception ex2 = assertThrows(IllegalArgumentException.class, () -> rawFeet.subtract(rawKg));
+        Exception ex3 = assertThrows(IllegalArgumentException.class, () -> rawFeet.divide(rawKg));
+        assertEquals("Incompatible measurement categories", ex1.getMessage());
+        assertEquals("Incompatible measurement categories", ex2.getMessage());
+        assertEquals("Incompatible measurement categories", ex3.getMessage());
+    }
+
+    @Test
+    void testValidation_FiniteValue_ConsistentAcrossOperations() {
+        assertThrows(IllegalArgumentException.class, () -> new Quantity<>(Double.NaN, FEET));
+        assertThrows(IllegalArgumentException.class, () -> new Quantity<>(Double.POSITIVE_INFINITY, FEET));
+    }
+
+    @Test
+    void testValidation_NullTargetUnit_AddSubtractReject() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(5.0, FEET);
+        assertThrows(IllegalArgumentException.class, () -> q1.add(q2, null));
+        assertThrows(IllegalArgumentException.class, () -> q1.subtract(q2, null));
+    }
+
+    @Test
+    void testArithmeticOperation_Add_EnumComputation() {
+        try {
+            Class<?> enumClass = Class.forName("com.bridgelabz.quantitymeasurement.Quantity$ArithmeticOperation");
+            java.lang.reflect.Method computeMethod = enumClass.getDeclaredMethod("compute", double.class, double.class);
+            computeMethod.setAccessible(true);
+            
+            Object addEnum = enumClass.getField("ADD").get(null);
+            double sum = (double) computeMethod.invoke(addEnum, 10.0, 5.0);
+            assertEquals(15.0, sum, 1e-6);
+        } catch (Exception e) {
+            fail("Reflection failed: " + e.getMessage());
+        }
+    }
+
+    @Test
+    void testArithmeticOperation_Subtract_EnumComputation() {
+        try {
+            Class<?> enumClass = Class.forName("com.bridgelabz.quantitymeasurement.Quantity$ArithmeticOperation");
+            java.lang.reflect.Method computeMethod = enumClass.getDeclaredMethod("compute", double.class, double.class);
+            computeMethod.setAccessible(true);
+            
+            Object subtractEnum = enumClass.getField("SUBTRACT").get(null);
+            double diff = (double) computeMethod.invoke(subtractEnum, 10.0, 5.0);
+            assertEquals(5.0, diff, 1e-6);
+        } catch (Exception e) {
+            fail("Reflection failed: " + e.getMessage());
+        }
+    }
+
+    @Test
+    void testArithmeticOperation_Divide_EnumComputation() {
+        try {
+            Class<?> enumClass = Class.forName("com.bridgelabz.quantitymeasurement.Quantity$ArithmeticOperation");
+            java.lang.reflect.Method computeMethod = enumClass.getDeclaredMethod("compute", double.class, double.class);
+            computeMethod.setAccessible(true);
+            
+            Object divideEnum = enumClass.getField("DIVIDE").get(null);
+            double ratio = (double) computeMethod.invoke(divideEnum, 10.0, 5.0);
+            assertEquals(2.0, ratio, 1e-6);
+        } catch (Exception e) {
+            fail("Reflection failed: " + e.getMessage());
+        }
+    }
+
+    @Test
+    void testArithmeticOperation_DivideByZero_EnumThrows() {
+        try {
+            Class<?> enumClass = Class.forName("com.bridgelabz.quantitymeasurement.Quantity$ArithmeticOperation");
+            java.lang.reflect.Method computeMethod = enumClass.getDeclaredMethod("compute", double.class, double.class);
+            computeMethod.setAccessible(true);
+            
+            Object divideEnum = enumClass.getField("DIVIDE").get(null);
+            try {
+                computeMethod.invoke(divideEnum, 10.0, 0.0);
+                fail("Expected invocation exception due to division by zero");
+            } catch (java.lang.reflect.InvocationTargetException e) {
+                assertTrue(e.getCause() instanceof ArithmeticException);
+            }
+        } catch (Exception e) {
+            fail("Reflection failed: " + e.getMessage());
+        }
+    }
+
+    @Test
+    void testRounding_AddSubtract_TwoDecimalPlaces() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(1.2345, FEET);
+        Quantity<LengthUnit> result = q1.subtract(q2);
+        assertEquals(8.77, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testRounding_Divide_NoRounding() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(3.0, FEET);
+        assertEquals(3.3333333333333335, q1.divide(q2), 1e-12);
+    }
+
+    @Test
+    void testHelper_PrivateVisibility() {
+        try {
+            java.lang.reflect.Method method = Quantity.class.getDeclaredMethod("performBaseArithmetic", 
+                    Quantity.class, Class.forName("com.bridgelabz.quantitymeasurement.Quantity$ArithmeticOperation"));
+            assertTrue(java.lang.reflect.Modifier.isPrivate(method.getModifiers()));
+        } catch (Exception e) {
+            fail("Reflection failed: " + e.getMessage());
+        }
+    }
+
+    @Test
+    void testValidation_Helper_PrivateVisibility() {
+        try {
+            java.lang.reflect.Method method = Quantity.class.getDeclaredMethod("validateArithmeticOperands", 
+                    Quantity.class, IMeasurable.class, boolean.class);
+            assertTrue(java.lang.reflect.Modifier.isPrivate(method.getModifiers()));
+        } catch (Exception e) {
+            fail("Reflection failed: " + e.getMessage());
+        }
+    }
+
+    @Test
+    void testFutureOperation_MultiplicationPattern() {
+        DoubleBinaryOperator multiply = (left, right) -> left * right;
+        assertEquals(50.0, multiply.applyAsDouble(10.0, 5.0), 1e-6);
     }
 
     @Test
