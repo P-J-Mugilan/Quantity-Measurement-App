@@ -3,6 +3,7 @@ package com.bridgelabz.quantitymeasurement;
 import static com.bridgelabz.quantitymeasurement.LengthUnit.*;
 import static com.bridgelabz.quantitymeasurement.WeightUnit.*;
 import static com.bridgelabz.quantitymeasurement.VolumeUnit.*;
+import static com.bridgelabz.quantitymeasurement.TemperatureUnit.*;
 
 public class QuantityMeasurementApp {
 
@@ -243,5 +244,50 @@ public class QuantityMeasurementApp {
         } catch (IllegalArgumentException e) {
             System.out.println("Throws IllegalArgumentException (cross-category)");
         }
+
+        System.out.println();
+        System.out.println("Temperature Equality Comparisons:");
+        System.out.println("Input: new Quantity<>(0.0, CELSIUS).equals(new Quantity<>(32.0, FAHRENHEIT)) → Output: " + demonstrateEquality(new Quantity<>(0.0, CELSIUS), new Quantity<>(32.0, FAHRENHEIT)));
+        System.out.println("Input: new Quantity<>(273.15, KELVIN).equals(new Quantity<>(0.0, CELSIUS)) → Output: " + demonstrateEquality(new Quantity<>(273.15, KELVIN), new Quantity<>(0.0, CELSIUS)));
+        System.out.println("Input: new Quantity<>(212.0, FAHRENHEIT).equals(new Quantity<>(100.0, CELSIUS)) → Output: " + demonstrateEquality(new Quantity<>(212.0, FAHRENHEIT), new Quantity<>(100.0, CELSIUS)));
+        System.out.println("Input: new Quantity<>(100.0, CELSIUS).equals(new Quantity<>(373.15, KELVIN)) → Output: " + demonstrateEquality(new Quantity<>(100.0, CELSIUS), new Quantity<>(373.15, KELVIN)));
+        System.out.println("Input: new Quantity<>(50.0, CELSIUS).equals(new Quantity<>(122.0, FAHRENHEIT)) → Output: " + demonstrateEquality(new Quantity<>(50.0, CELSIUS), new Quantity<>(122.0, FAHRENHEIT)));
+        System.out.println();
+
+        System.out.println("Temperature Conversions:");
+        System.out.println("Input: new Quantity<>(100.0, CELSIUS).convertTo(FAHRENHEIT) → Output: " + formatQuantity(demonstrateConversion(new Quantity<>(100.0, CELSIUS), FAHRENHEIT)));
+        System.out.println("Input: new Quantity<>(32.0, FAHRENHEIT).convertTo(CELSIUS) → Output: " + formatQuantity(demonstrateConversion(new Quantity<>(32.0, FAHRENHEIT), CELSIUS)));
+        System.out.println("Input: new Quantity<>(273.15, KELVIN).convertTo(CELSIUS) → Output: " + formatQuantity(demonstrateConversion(new Quantity<>(273.15, KELVIN), CELSIUS)));
+        System.out.println("Input: new Quantity<>(0.0, CELSIUS).convertTo(KELVIN) → Output: " + formatQuantity(demonstrateConversion(new Quantity<>(0.0, CELSIUS), KELVIN)));
+        System.out.println("Input: new Quantity<>(-40.0, CELSIUS).convertTo(FAHRENHEIT) → Output: " + formatQuantity(demonstrateConversion(new Quantity<>(-40.0, CELSIUS), FAHRENHEIT)));
+        System.out.println();
+
+        System.out.println("Unsupported Operations (Error Handling):");
+        try {
+            System.out.print("Input: new Quantity<>(100.0, CELSIUS).add(new Quantity<>(50.0, CELSIUS)) → Output: ");
+            new Quantity<>(100.0, CELSIUS).add(new Quantity<>(50.0, CELSIUS));
+        } catch (UnsupportedOperationException e) {
+            System.out.println("Throws UnsupportedOperationException: \"" + e.getMessage() + "\"");
+        }
+        try {
+            System.out.print("Input: new Quantity<>(100.0, CELSIUS).subtract(new Quantity<>(50.0, CELSIUS)) → Output: ");
+            new Quantity<>(100.0, CELSIUS).subtract(new Quantity<>(50.0, CELSIUS));
+        } catch (UnsupportedOperationException e) {
+            System.out.println("Throws UnsupportedOperationException: \"" + e.getMessage() + "\"");
+        }
+        try {
+            System.out.print("Input: new Quantity<>(100.0, CELSIUS).divide(new Quantity<>(50.0, CELSIUS)) → Output: ");
+            new Quantity<>(100.0, CELSIUS).divide(new Quantity<>(50.0, CELSIUS));
+        } catch (UnsupportedOperationException e) {
+            System.out.println("Throws UnsupportedOperationException: \"" + e.getMessage() + "\"");
+        }
+        System.out.println();
+
+        System.out.println("Cross-Category Prevention:");
+        System.out.println("Input: new Quantity<>(100.0, CELSIUS).equals(new Quantity<>(100.0, FEET)) → Output: " + demonstrateEquality(new Quantity<>(100.0, CELSIUS), new Quantity<>(100.0, FEET)));
+        System.out.println();
+
+        System.out.println("Temperature Comparisons with Other Categories:");
+        System.out.println("Input: new Quantity<>(50.0, CELSIUS).equals(new Quantity<>(50.0, KILOGRAM)) → Output: " + demonstrateEquality(new Quantity<>(50.0, CELSIUS), new Quantity<>(50.0, KILOGRAM)));
     }
 }

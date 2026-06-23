@@ -49,6 +49,14 @@ public class Quantity<U extends IMeasurable> {
         }
 
         if (parsedUnit == null) {
+            try {
+                parsedUnit = TemperatureUnit.fromString(unitStr);
+            } catch (IllegalArgumentException e) {
+                // ignore
+            }
+        }
+
+        if (parsedUnit == null) {
             throw new IllegalArgumentException("Unsupported unit: " + unitStr);
         }
 
@@ -72,7 +80,12 @@ public class Quantity<U extends IMeasurable> {
         if (targetUnit == null) {
             throw new IllegalArgumentException("Target unit cannot be null");
         }
-        double convertedValue = this.unit.convertToBaseUnit(this.value) / targetUnit.getConversionFactor();
+        double convertedValue;
+        if (this.unit.getClass().getSimpleName().equals("TemperatureUnit")) {
+            convertedValue = targetUnit.convertFromBaseUnit(this.unit.convertToBaseUnit(this.value));
+        } else {
+            convertedValue = this.unit.convertToBaseUnit(this.value) / targetUnit.getConversionFactor();
+        }
         return new Quantity<>(convertedValue, targetUnit);
     }
 
@@ -144,6 +157,7 @@ public class Quantity<U extends IMeasurable> {
     }
 
     private double performBaseArithmetic(Quantity<U> other, ArithmeticOperation operation) {
+        this.unit.validateOperationSupport(operation.name());
         double thisInBase = this.unit.convertToBaseUnit(this.value);
         double otherInBase = other.unit.convertToBaseUnit(other.value);
         return operation.compute(thisInBase, otherInBase);
