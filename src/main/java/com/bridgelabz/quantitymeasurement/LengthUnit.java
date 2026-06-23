@@ -17,6 +17,20 @@ public enum LengthUnit {
         return conversionFactor;
     }
 
+    public double convertToBaseUnit(double value) {
+        if (!Double.isFinite(value)) {
+            throw new IllegalArgumentException("Value must be a finite number");
+        }
+        return value * this.conversionFactor;
+    }
+
+    public double convertFromBaseUnit(double baseValue) {
+        if (!Double.isFinite(baseValue)) {
+            throw new IllegalArgumentException("Value must be a finite number");
+        }
+        return baseValue / this.conversionFactor;
+    }
+
     public static LengthUnit fromString(String unitStr) {
         if (unitStr == null) {
             throw new IllegalArgumentException("Unit cannot be null");
