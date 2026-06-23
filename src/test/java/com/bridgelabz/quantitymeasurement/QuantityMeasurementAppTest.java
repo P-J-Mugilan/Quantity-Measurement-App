@@ -1,6 +1,7 @@
 package com.bridgelabz.quantitymeasurement;
 
 import org.junit.jupiter.api.Test;
+import java.util.List;
 import java.util.function.DoubleBinaryOperator;
 import static org.junit.jupiter.api.Assertions.*;
 import static com.bridgelabz.quantitymeasurement.LengthUnit.*;
@@ -1934,5 +1935,257 @@ class QuantityMeasurementAppTest {
         Quantity<LengthUnit> q = new Quantity<>(1.0, LengthUnit.FEET);
         assertEquals(1.0, q.getValue());
     }
+
+    // =========================================================================
+    // UC15: N-Tier Architecture Refactoring Tests
+    // =========================================================================
+
+    @Test
+    void testQuantityEntity_SingleOperandConstruction() {
+        QuantityModel<IMeasurable> operand = new QuantityModel<>(1.0, LengthUnit.FEET);
+        QuantityMeasurementEntity entity = new QuantityMeasurementEntity("CONVERT", operand, LengthUnit.INCH, 12.0);
+        assertEquals("CONVERT", entity.getOperationType());
+        assertEquals(1.0, entity.getFirstValue());
+        assertEquals("FEET", entity.getFirstUnit());
+        assertEquals("INCH", entity.getTargetUnit());
+        assertEquals(12.0, entity.getResult());
+        assertEquals("INCH", entity.getResultUnit());
+        assertFalse(entity.isHasError());
+    }
+
+    @Test
+    void testQuantityEntity_BinaryOperandConstruction() {
+        QuantityModel<IMeasurable> m1 = new QuantityModel<>(1.0, LengthUnit.FEET);
+        QuantityModel<IMeasurable> m2 = new QuantityModel<>(12.0, LengthUnit.INCH);
+        QuantityMeasurementEntity entity = new QuantityMeasurementEntity("ADD", m1, m2, LengthUnit.FEET, 2.0);
+        assertEquals("ADD", entity.getOperationType());
+        assertEquals(1.0, entity.getFirstValue());
+        assertEquals("FEET", entity.getFirstUnit());
+        assertEquals(12.0, entity.getSecondValue());
+        assertEquals("INCH", entity.getSecondUnit());
+        assertEquals("FEET", entity.getTargetUnit());
+        assertEquals(2.0, entity.getResult());
+        assertEquals("FEET", entity.getResultUnit());
+        assertFalse(entity.isHasError());
+    }
+
+    @Test
+    void testQuantityEntity_ErrorConstruction() {
+        QuantityDTO operand = new QuantityDTO(100.0, "CELSIUS");
+        QuantityMeasurementEntity entity = new QuantityMeasurementEntity("ADD", operand, new QuantityDTO(50.0, "CELSIUS"), "CELSIUS", "Temperature does not support addition");
+        assertEquals("ADD", entity.getOperationType());
+        assertEquals(100.0, entity.getFirstValue());
+        assertEquals("CELSIUS", entity.getFirstUnit());
+        assertEquals(50.0, entity.getSecondValue());
+        assertEquals("CELSIUS", entity.getSecondUnit());
+        assertEquals("CELSIUS", entity.getTargetUnit());
+        assertTrue(entity.isHasError());
+        assertEquals("Temperature does not support addition", entity.getErrorMessage());
+    }
+
+    @Test
+    void testQuantityEntity_ToString_Success() {
+        QuantityModel<IMeasurable> m1 = new QuantityModel<>(1.0, LengthUnit.FEET);
+        QuantityModel<IMeasurable> m2 = new QuantityModel<>(12.0, LengthUnit.INCH);
+        QuantityMeasurementEntity entity = new QuantityMeasurementEntity("ADD", m1, m2, LengthUnit.FEET, 2.0);
+        String s = entity.toString();
+        assertTrue(s.contains("ADD"));
+        assertTrue(s.contains("1.0 FEET"));
+        assertTrue(s.contains("12.0 INCH"));
+        assertTrue(s.contains("2.0 FEET"));
+    }
+
+    @Test
+    void testQuantityEntity_ToString_Error() {
+        QuantityDTO operand = new QuantityDTO(100.0, "CELSIUS");
+        QuantityMeasurementEntity entity = new QuantityMeasurementEntity("ADD", operand, new QuantityDTO(50.0, "CELSIUS"), "CELSIUS", "Temperature does not support addition");
+        String s = entity.toString();
+        assertTrue(s.contains("Error in ADD"));
+        assertTrue(s.contains("Temperature does not support addition"));
+    }
+
+    @Test
+    void testService_CompareEquality_SameUnit_Success() {
+        QuantityMeasurementCacheRepository repo = QuantityMeasurementCacheRepository.getInstance();
+        repo.clear();
+        IQuantityMeasurementService service = new QuantityMeasurementServiceImpl(repo);
+        QuantityDTO q1 = new QuantityDTO(1.0, "FEET");
+        QuantityDTO q2 = new QuantityDTO(1.0, "FEET");
+        QuantityDTO result = service.compare(q1, q2);
+        assertTrue(result.getComparisonResult());
+        assertEquals(1, repo.getAllMeasurements().size());
+    }
+
+    @Test
+    void testService_CompareEquality_DifferentUnit_Success() {
+        QuantityMeasurementCacheRepository repo = QuantityMeasurementCacheRepository.getInstance();
+        repo.clear();
+        IQuantityMeasurementService service = new QuantityMeasurementServiceImpl(repo);
+        QuantityDTO q1 = new QuantityDTO(1.0, "FEET");
+        QuantityDTO q2 = new QuantityDTO(12.0, "INCHES");
+        QuantityDTO result = service.compare(q1, q2);
+        assertTrue(result.getComparisonResult());
+    }
+
+    @Test
+    void testService_CompareEquality_CrossCategory_Error() {
+        QuantityMeasurementCacheRepository repo = QuantityMeasurementCacheRepository.getInstance();
+        repo.clear();
+        IQuantityMeasurementService service = new QuantityMeasurementServiceImpl(repo);
+        QuantityDTO q1 = new QuantityDTO(1.0, "FEET");
+        QuantityDTO q2 = new QuantityDTO(1.0, "KILOGRAM");
+        assertThrows(QuantityMeasurementException.class, () -> service.compare(q1, q2));
+        assertEquals(1, repo.getAllMeasurements().size());
+        assertTrue(repo.getAllMeasurements().get(0).isHasError());
+    }
+
+    @Test
+    void testService_Convert_Success() {
+        QuantityMeasurementCacheRepository repo = QuantityMeasurementCacheRepository.getInstance();
+        repo.clear();
+        IQuantityMeasurementService service = new QuantityMeasurementServiceImpl(repo);
+        QuantityDTO q = new QuantityDTO(1.0, "FEET");
+        QuantityDTO result = service.convert(q, "INCHES");
+        assertEquals(12.0, result.getValue(), 1e-6);
+        assertEquals("INCH", result.getUnit());
+    }
+
+    @Test
+    void testService_Add_Success() {
+        QuantityMeasurementCacheRepository repo = QuantityMeasurementCacheRepository.getInstance();
+        repo.clear();
+        IQuantityMeasurementService service = new QuantityMeasurementServiceImpl(repo);
+        QuantityDTO q1 = new QuantityDTO(1.0, "FEET");
+        QuantityDTO q2 = new QuantityDTO(12.0, "INCHES");
+        QuantityDTO result = service.add(q1, q2, "FEET");
+        assertEquals(2.0, result.getValue(), 1e-6);
+        assertEquals("FEET", result.getUnit());
+    }
+
+    @Test
+    void testService_Add_UnsupportedOperation_Error() {
+        QuantityMeasurementCacheRepository repo = QuantityMeasurementCacheRepository.getInstance();
+        repo.clear();
+        IQuantityMeasurementService service = new QuantityMeasurementServiceImpl(repo);
+        QuantityDTO q1 = new QuantityDTO(100.0, "CELSIUS");
+        QuantityDTO q2 = new QuantityDTO(50.0, "CELSIUS");
+        assertThrows(QuantityMeasurementException.class, () -> service.add(q1, q2, "CELSIUS"));
+        assertEquals(1, repo.getAllMeasurements().size());
+        assertTrue(repo.getAllMeasurements().get(0).isHasError());
+    }
+
+    @Test
+    void testService_Subtract_Success() {
+        QuantityMeasurementCacheRepository repo = QuantityMeasurementCacheRepository.getInstance();
+        repo.clear();
+        IQuantityMeasurementService service = new QuantityMeasurementServiceImpl(repo);
+        QuantityDTO q1 = new QuantityDTO(10.0, "FEET");
+        QuantityDTO q2 = new QuantityDTO(6.0, "INCHES");
+        QuantityDTO result = service.subtract(q1, q2, "FEET");
+        assertEquals(9.5, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testService_Divide_Success() {
+        QuantityMeasurementCacheRepository repo = QuantityMeasurementCacheRepository.getInstance();
+        repo.clear();
+        IQuantityMeasurementService service = new QuantityMeasurementServiceImpl(repo);
+        QuantityDTO q1 = new QuantityDTO(10.0, "FEET");
+        QuantityDTO q2 = new QuantityDTO(2.0, "FEET");
+        QuantityDTO result = service.divide(q1, q2);
+        assertEquals(5.0, result.getValue(), 1e-6);
+        assertEquals("SCALAR", result.getUnit());
+    }
+
+    @Test
+    void testService_Divide_ByZero_Error() {
+        QuantityMeasurementCacheRepository repo = QuantityMeasurementCacheRepository.getInstance();
+        repo.clear();
+        IQuantityMeasurementService service = new QuantityMeasurementServiceImpl(repo);
+        QuantityDTO q1 = new QuantityDTO(10.0, "FEET");
+        QuantityDTO q2 = new QuantityDTO(0.0, "FEET");
+        assertThrows(QuantityMeasurementException.class, () -> service.divide(q1, q2));
+    }
+
+    @Test
+    void testController_Compare_Success() {
+        IQuantityMeasurementRepository repo = QuantityMeasurementCacheRepository.getInstance();
+        IQuantityMeasurementService service = new QuantityMeasurementServiceImpl(repo);
+        QuantityMeasurementController controller = new QuantityMeasurementController(service);
+        QuantityDTO q1 = new QuantityDTO(1.0, "FEET");
+        QuantityDTO q2 = new QuantityDTO(12.0, "INCHES");
+        QuantityDTO result = controller.performCompare(q1, q2);
+        assertTrue(result.getComparisonResult());
+    }
+
+    @Test
+    void testController_Convert_Success() {
+        IQuantityMeasurementRepository repo = QuantityMeasurementCacheRepository.getInstance();
+        IQuantityMeasurementService service = new QuantityMeasurementServiceImpl(repo);
+        QuantityMeasurementController controller = new QuantityMeasurementController(service);
+        QuantityDTO q = new QuantityDTO(1.0, "YARDS");
+        QuantityDTO result = controller.performConvert(q, "FEET");
+        assertEquals(3.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testController_Add_Success() {
+        IQuantityMeasurementRepository repo = QuantityMeasurementCacheRepository.getInstance();
+        IQuantityMeasurementService service = new QuantityMeasurementServiceImpl(repo);
+        QuantityMeasurementController controller = new QuantityMeasurementController(service);
+        QuantityDTO q1 = new QuantityDTO(1.0, "FEET");
+        QuantityDTO q2 = new QuantityDTO(12.0, "INCHES");
+        QuantityDTO result = controller.performAdd(q1, q2, "INCHES");
+        assertEquals(24.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testController_Add_Error() {
+        IQuantityMeasurementRepository repo = QuantityMeasurementCacheRepository.getInstance();
+        IQuantityMeasurementService service = new QuantityMeasurementServiceImpl(repo);
+        QuantityMeasurementController controller = new QuantityMeasurementController(service);
+        QuantityDTO q1 = new QuantityDTO(1.0, "FEET");
+        QuantityDTO q2 = new QuantityDTO(12.0, "INCHES");
+        assertThrows(QuantityMeasurementException.class, () -> controller.performAdd(q1, q2, ""));
+    }
+
+    @Test
+    void testController_NullService_Prevention() {
+        assertThrows(IllegalArgumentException.class, () -> new QuantityMeasurementController(null));
+    }
+
+    @Test
+    void testRepository_SaveAndRetrieve() {
+        QuantityMeasurementCacheRepository repo = QuantityMeasurementCacheRepository.getInstance();
+        repo.clear();
+        QuantityModel<IMeasurable> operand = new QuantityModel<>(5.0, LengthUnit.FEET);
+        QuantityMeasurementEntity entity1 = new QuantityMeasurementEntity("CONVERT", operand, LengthUnit.INCH, 60.0);
+        QuantityMeasurementEntity entity2 = new QuantityMeasurementEntity("CONVERT", operand, LengthUnit.YARDS, 1.667);
+
+        repo.save(entity1);
+        repo.save(entity2);
+
+        List<QuantityMeasurementEntity> list = repo.getAllMeasurements();
+        assertEquals(2, list.size());
+        assertEquals("CONVERT", list.get(0).getOperationType());
+        assertEquals(60.0, list.get(0).getResult());
+    }
+
+    @Test
+    void testRepository_AppendObjectStreamHeaderIssues() {
+        QuantityMeasurementCacheRepository repo = QuantityMeasurementCacheRepository.getInstance();
+        repo.clear();
+        QuantityModel<IMeasurable> operand = new QuantityModel<>(10.0, LengthUnit.FEET);
+
+        repo.save(new QuantityMeasurementEntity("CONVERT", operand, LengthUnit.INCH, 120.0));
+        repo.save(new QuantityMeasurementEntity("CONVERT", operand, LengthUnit.INCH, 120.0));
+
+        QuantityMeasurementCacheRepository newRepoInstance = QuantityMeasurementCacheRepository.getInstance();
+        // Since loadFromDisk reads objects sequentially, append custom AppendableObjectOutputStream must have worked
+        // without throwing StreamCorruptedException.
+        List<QuantityMeasurementEntity> list = newRepoInstance.getAllMeasurements();
+        assertEquals(2, list.size());
+    }
 }
+
 

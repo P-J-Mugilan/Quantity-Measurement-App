@@ -40,6 +40,16 @@ public enum VolumeUnit implements IMeasurable {
         return this.name();
     }
 
+    @Override
+    public String getMeasurementType() {
+        return "VOLUME";
+    }
+
+    @Override
+    public IMeasurable getUnitInstance(String unitName) {
+        return fromString(unitName);
+    }
+
     public static VolumeUnit fromString(String unitStr) {
         if (unitStr == null) {
             throw new IllegalArgumentException("Unit cannot be null");
