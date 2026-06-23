@@ -3,6 +3,7 @@ package com.bridgelabz.quantitymeasurement;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static com.bridgelabz.quantitymeasurement.LengthUnit.*;
+import static com.bridgelabz.quantitymeasurement.WeightUnit.*;
 
 class QuantityMeasurementAppTest {
 
@@ -633,7 +634,7 @@ class QuantityMeasurementAppTest {
     @Test
     void testQuantityLengthRefactored_ConvertTo() {
         Quantity q1 = new Quantity(1.0, FEET);
-        QuantityLength converted = q1.convertTo(INCHES);
+        Quantity converted = q1.convertTo(INCHES);
         assertEquals(INCHES, converted.getUnit());
         assertEquals(12.0, converted.getValue(), 1e-6);
     }
@@ -641,7 +642,7 @@ class QuantityMeasurementAppTest {
     @Test
     void testQuantityLengthRefactored_Add() {
         Quantity q1 = new Quantity(1.0, FEET);
-        QuantityLength sum = q1.add(new Quantity(12.0, INCHES));
+        Quantity sum = q1.add(new Quantity(12.0, INCHES));
         assertEquals(FEET, sum.getUnit());
         assertEquals(2.0, sum.getValue(), 1e-6);
     }
@@ -649,7 +650,7 @@ class QuantityMeasurementAppTest {
     @Test
     void testQuantityLengthRefactored_AddWithTargetUnit() {
         Quantity q1 = new Quantity(1.0, FEET);
-        QuantityLength sum = q1.add(new Quantity(12.0, INCHES), YARDS);
+        Quantity sum = q1.add(new Quantity(12.0, INCHES), YARDS);
         assertEquals(YARDS, sum.getUnit());
         assertEquals(2.0 / 3.0, sum.getValue(), 1e-6);
     }
@@ -698,14 +699,14 @@ class QuantityMeasurementAppTest {
 
     @Test
     void testArchitecturalScalability_MultipleCategories() {
-        double kilogramsInBase = WeightUnit.KILOGRAMS.convertToBaseUnit(2.5);
-        assertEquals(2500.0, kilogramsInBase, 1e-6);
+        double kilogramsInBase = WeightUnit.KILOGRAM.convertToBaseUnit(2.5);
+        assertEquals(2.5, kilogramsInBase, 1e-6);
 
-        double gramsFromBase = WeightUnit.GRAMS.convertFromBaseUnit(2500.0);
+        double gramsFromBase = WeightUnit.GRAM.convertFromBaseUnit(2.5);
         assertEquals(2500.0, gramsFromBase, 1e-6);
 
-        double tonnesInBase = WeightUnit.TONNES.convertToBaseUnit(1.5);
-        assertEquals(1500000.0, tonnesInBase, 1e-6);
+        double poundInBase = WeightUnit.POUND.convertToBaseUnit(1.0);
+        assertEquals(0.453592, poundInBase, 1e-6);
     }
 
     @Test
@@ -725,31 +726,225 @@ class QuantityMeasurementAppTest {
             fail("conversionFactor field not found");
         }
     }
-}
 
-enum WeightUnit {
-    GRAMS(1.0),
-    KILOGRAMS(1000.0),
-    TONNES(1000000.0);
-
-    public final double conversionFactor;
-
-    WeightUnit(double conversionFactor) {
-        this.conversionFactor = conversionFactor;
+    @Test
+    void testEquality_KilogramToKilogram_SameValue() {
+        Quantity q1 = new Quantity(1.0, KILOGRAM);
+        Quantity q2 = new Quantity(1.0, KILOGRAM);
+        assertEquals(q1, q2);
     }
 
-    public double convertToBaseUnit(double value) {
-        if (!Double.isFinite(value)) {
-            throw new IllegalArgumentException("Value must be a finite number");
-        }
-        return value * this.conversionFactor;
+    @Test
+    void testEquality_KilogramToKilogram_DifferentValue() {
+        Quantity q1 = new Quantity(1.0, KILOGRAM);
+        Quantity q2 = new Quantity(2.0, KILOGRAM);
+        assertNotEquals(q1, q2);
     }
 
-    public double convertFromBaseUnit(double baseValue) {
-        if (!Double.isFinite(baseValue)) {
-            throw new IllegalArgumentException("Value must be a finite number");
-        }
-        return baseValue / this.conversionFactor;
+    @Test
+    void testEquality_KilogramToGram_EquivalentValue() {
+        Quantity q1 = new Quantity(1.0, KILOGRAM);
+        Quantity q2 = new Quantity(1000.0, GRAM);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_GramToKilogram_EquivalentValue() {
+        Quantity q1 = new Quantity(1000.0, GRAM);
+        Quantity q2 = new Quantity(1.0, KILOGRAM);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_WeightVsLength_Incompatible() {
+        Quantity weight = new Quantity(1.0, KILOGRAM);
+        Quantity length = new Quantity(1.0, FEET);
+        assertNotEquals(weight, length);
+    }
+
+    @Test
+    void testEquality_NullComparison_Weight() {
+        Quantity weight = new Quantity(1.0, KILOGRAM);
+        assertNotEquals(null, weight);
+    }
+
+    @Test
+    void testEquality_SameReference_Weight() {
+        Quantity weight = new Quantity(1.0, KILOGRAM);
+        assertEquals(weight, weight);
+    }
+
+    @Test
+    void testEquality_NullUnit_Weight() {
+        assertThrows(IllegalArgumentException.class, () -> new Quantity(1.0, (WeightUnit) null));
+    }
+
+    @Test
+    void testEquality_TransitiveProperty() {
+        Quantity a = new Quantity(1.0, KILOGRAM);
+        Quantity b = new Quantity(1000.0, GRAM);
+        Quantity c = new Quantity(2.20462, POUND);
+        assertEquals(a, b);
+        assertEquals(b, c);
+        assertEquals(a, c);
+    }
+
+    @Test
+    void testEquality_ZeroValue() {
+        Quantity q1 = new Quantity(0.0, KILOGRAM);
+        Quantity q2 = new Quantity(0.0, GRAM);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_NegativeWeight() {
+        Quantity q1 = new Quantity(-1.0, KILOGRAM);
+        Quantity q2 = new Quantity(-1000.0, GRAM);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_LargeWeightValue() {
+        Quantity q1 = new Quantity(1000000.0, GRAM);
+        Quantity q2 = new Quantity(1000.0, KILOGRAM);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_SmallWeightValue() {
+        Quantity q1 = new Quantity(0.001, KILOGRAM);
+        Quantity q2 = new Quantity(1.0, GRAM);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testConversion_PoundToKilogram() {
+        Quantity poundVal = new Quantity(2.20462, POUND);
+        Quantity kilogramVal = poundVal.convertTo(KILOGRAM);
+        assertEquals(1.0, kilogramVal.getValue(), 1e-3);
+    }
+
+    @Test
+    void testConversion_KilogramToPound() {
+        Quantity kilogramVal = new Quantity(1.0, KILOGRAM);
+        Quantity poundVal = kilogramVal.convertTo(POUND);
+        assertEquals(2.20462, poundVal.getValue(), 1e-3);
+    }
+
+    @Test
+    void testConversion_SameUnit() {
+        Quantity q1 = new Quantity(5.0, KILOGRAM);
+        Quantity q2 = q1.convertTo(KILOGRAM);
+        assertEquals(5.0, q2.getValue(), 1e-6);
+        assertEquals(KILOGRAM, q2.getUnit());
+    }
+
+    @Test
+    void testConversion_ZeroValue_Weight() {
+        Quantity q1 = new Quantity(0.0, KILOGRAM);
+        Quantity q2 = q1.convertTo(GRAM);
+        assertEquals(0.0, q2.getValue(), 1e-6);
+        assertEquals(GRAM, q2.getUnit());
+    }
+
+    @Test
+    void testConversion_NegativeValue_Weight() {
+        Quantity q1 = new Quantity(-1.0, KILOGRAM);
+        Quantity q2 = q1.convertTo(GRAM);
+        assertEquals(-1000.0, q2.getValue(), 1e-6);
+    }
+
+    @Test
+    void testConversion_RoundTrip() {
+        Quantity start = new Quantity(1.5, KILOGRAM);
+        Quantity roundTrip = start.convertTo(GRAM).convertTo(KILOGRAM);
+        assertEquals(start.getValue(), roundTrip.getValue(), 1e-6);
+    }
+
+    @Test
+    void testAddition_SameUnit_KilogramPlusKilogram() {
+        Quantity q1 = new Quantity(1.0, KILOGRAM);
+        Quantity q2 = new Quantity(2.0, KILOGRAM);
+        Quantity result = q1.add(q2);
+        assertEquals(3.0, result.getValue(), 1e-6);
+        assertEquals(KILOGRAM, result.getUnit());
+    }
+
+    @Test
+    void testAddition_CrossUnit_KilogramPlusGram() {
+        Quantity q1 = new Quantity(1.0, KILOGRAM);
+        Quantity q2 = new Quantity(1000.0, GRAM);
+        Quantity result = q1.add(q2);
+        assertEquals(2.0, result.getValue(), 1e-6);
+        assertEquals(KILOGRAM, result.getUnit());
+    }
+
+    @Test
+    void testAddition_CrossUnit_PoundPlusKilogram() {
+        Quantity q1 = new Quantity(2.20462, POUND);
+        Quantity q2 = new Quantity(1.0, KILOGRAM);
+        Quantity result = q1.add(q2);
+        assertEquals(4.40924, result.getValue(), 1e-3);
+        assertEquals(POUND, result.getUnit());
+    }
+
+    @Test
+    void testAddition_ExplicitTargetUnit_Kilogram() {
+        Quantity q1 = new Quantity(1.0, KILOGRAM);
+        Quantity q2 = new Quantity(1000.0, GRAM);
+        Quantity result = q1.add(q2, GRAM);
+        assertEquals(2000.0, result.getValue(), 1e-6);
+        assertEquals(GRAM, result.getUnit());
+    }
+
+    @Test
+    void testAddition_Commutativity_Weight() {
+        Quantity q1 = new Quantity(1.0, KILOGRAM);
+        Quantity q2 = new Quantity(1000.0, GRAM);
+        assertEquals(q1.add(q2), q2.add(q1));
+    }
+
+    @Test
+    void testAddition_WithZero_Weight() {
+        Quantity q1 = new Quantity(5.0, KILOGRAM);
+        Quantity q2 = new Quantity(0.0, GRAM);
+        Quantity result = q1.add(q2);
+        assertEquals(5.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testAddition_NegativeValues_Weight() {
+        Quantity q1 = new Quantity(5.0, KILOGRAM);
+        Quantity q2 = new Quantity(-2000.0, GRAM);
+        Quantity result = q1.add(q2);
+        assertEquals(3.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testAddition_LargeValues_Weight() {
+        Quantity q1 = new Quantity(1e6, KILOGRAM);
+        Quantity q2 = new Quantity(1e6, KILOGRAM);
+        Quantity result = q1.add(q2);
+        assertEquals(2e6, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testEquality_GramToPound_EquivalentValue() {
+        Quantity q1 = new Quantity(453.592, GRAM);
+        Quantity q2 = new Quantity(1.0, POUND);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testEquality_InvalidUnit_Weight() {
+        assertThrows(IllegalArgumentException.class, () -> new Quantity(1.0, "invalid-weight"));
+    }
+
+    @Test
+    void testHashCodeConsistency_Weight() {
+        Quantity q1 = new Quantity(1.0, KILOGRAM);
+        Quantity q2 = new Quantity(1000.0, GRAM);
+        assertEquals(q1.hashCode(), q2.hashCode());
     }
 }
 

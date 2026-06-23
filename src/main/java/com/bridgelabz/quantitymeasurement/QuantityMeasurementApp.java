@@ -1,5 +1,7 @@
 package com.bridgelabz.quantitymeasurement;
 
+import static com.bridgelabz.quantitymeasurement.WeightUnit.*;
+
 public class QuantityMeasurementApp {
 
     public static class Feet {
@@ -85,6 +87,41 @@ public class QuantityMeasurementApp {
         return q1.add(q2, targetUnit);
     }
 
+    public static double demonstrateWeightConversion(double value, WeightUnit fromUnit, WeightUnit toUnit) {
+        return QuantityWeight.convert(value, fromUnit, toUnit);
+    }
+
+    public static QuantityWeight demonstrateWeightConversion(QuantityWeight quantity, WeightUnit targetUnit) {
+        return quantity.convertTo(targetUnit);
+    }
+
+    public static boolean demonstrateWeightEquality(QuantityWeight q1, QuantityWeight q2) {
+        if (q1 == null) {
+            return q2 == null;
+        }
+        return q1.equals(q2);
+    }
+
+    public static boolean demonstrateWeightComparison(double v1, WeightUnit u1, double v2, WeightUnit u2) {
+        QuantityWeight q1 = new QuantityWeight(v1, u1);
+        QuantityWeight q2 = new QuantityWeight(v2, u2);
+        return demonstrateWeightEquality(q1, q2);
+    }
+
+    public static QuantityWeight demonstrateWeightAddition(QuantityWeight q1, QuantityWeight q2) {
+        if (q1 == null) {
+            throw new IllegalArgumentException("Operand cannot be null");
+        }
+        return q1.add(q2);
+    }
+
+    public static QuantityWeight demonstrateWeightAddition(QuantityWeight q1, QuantityWeight q2, WeightUnit targetUnit) {
+        if (q1 == null) {
+            throw new IllegalArgumentException("Operand cannot be null");
+        }
+        return q1.add(q2, targetUnit);
+    }
+
     private static String formatQuantity(QuantityLength q) {
         double val = q.getValue();
         if (val == Math.floor(val)) {
@@ -92,6 +129,28 @@ public class QuantityMeasurementApp {
         }
         double rounded = Math.round(val * 1000.0) / 1000.0;
         return "Quantity(" + (val < 0 || rounded < 0 ? "-" : "") + "~" + Math.abs(rounded) + ", " + q.getUnit() + ")";
+    }
+
+    private static String formatQuantity(QuantityWeight q) {
+        double val = q.getValue();
+        if (val == Math.floor(val)) {
+            return "Quantity(" + (int)val + ".0, " + q.getUnit() + ")";
+        }
+        double rounded = Math.round(val * 1000.0) / 1000.0;
+        return "Quantity(" + (val < 0 || rounded < 0 ? "-" : "") + "~" + Math.abs(rounded) + ", " + q.getUnit() + ")";
+    }
+
+    private static String formatQuantity(Quantity q) {
+        double val = q.getValue();
+        if (val == Math.floor(val)) {
+            return "Quantity(" + (int)val + ".0, " + q.getUnit() + ")";
+        }
+        double rounded = Math.round(val * 1000000.0) / 1000000.0;
+        double presentationRound = Math.round(val * 1000.0) / 1000.0;
+        if (presentationRound == Math.floor(presentationRound)) {
+            return "Quantity(" + (int)presentationRound + ".0, " + q.getUnit() + ")";
+        }
+        return "Quantity(" + (val < 0 || presentationRound < 0 ? "-" : "") + "~" + Math.abs(presentationRound) + ", " + q.getUnit() + ")";
     }
 
     public static void main(String[] args) {
@@ -117,5 +176,37 @@ public class QuantityMeasurementApp {
         System.out.println();
 
         System.out.println("Input: add(Quantity(5.0, FEET), Quantity(-2.0, FEET), INCHES) → Output: " + formatQuantity(demonstrateLengthAddition(new QuantityLength(5.0, LengthUnit.FEET), new QuantityLength(-2.0, LengthUnit.FEET), LengthUnit.INCHES)));
+        System.out.println();
+
+        System.out.println("Equality Comparisons:");
+        System.out.println("Input: Quantity(1.0, KILOGRAM).equals(Quantity(1.0, KILOGRAM)) → Output: " + new Quantity(1.0, WeightUnit.KILOGRAM).equals(new Quantity(1.0, WeightUnit.KILOGRAM)));
+        System.out.println("Input: Quantity(1.0, KILOGRAM).equals(Quantity(1000.0, GRAM)) → Output: " + new Quantity(1.0, WeightUnit.KILOGRAM).equals(new Quantity(1000.0, GRAM)));
+        System.out.println("Input: Quantity(2.0, POUND).equals(Quantity(2.0, POUND)) → Output: " + new Quantity(2.0, WeightUnit.POUND).equals(new Quantity(2.0, WeightUnit.POUND)));
+        System.out.println("Input: Quantity(1.0, KILOGRAM).equals(Quantity(~2.20462, POUND)) → Output: " + new Quantity(1.0, WeightUnit.KILOGRAM).equals(new Quantity(2.20462, WeightUnit.POUND)));
+        System.out.println("Input: Quantity(500.0, GRAM).equals(Quantity(0.5, KILOGRAM)) → Output: " + new Quantity(500.0, WeightUnit.GRAM).equals(new Quantity(0.5, WeightUnit.KILOGRAM)));
+        System.out.println("Input: Quantity(1.0, POUND).equals(Quantity(~453.592, GRAM)) → Output: " + new Quantity(1.0, WeightUnit.POUND).equals(new Quantity(453.592, WeightUnit.GRAM)));
+        System.out.println();
+
+        System.out.println("Unit Conversions:");
+        System.out.println("Input: Quantity(1.0, KILOGRAM).convertTo(GRAM) → Output: " + formatQuantity(new Quantity(1.0, WeightUnit.KILOGRAM).convertTo(WeightUnit.GRAM)));
+        System.out.println("Input: Quantity(2.0, POUND).convertTo(KILOGRAM) → Output: " + formatQuantity(new Quantity(2.0, WeightUnit.POUND).convertTo(WeightUnit.KILOGRAM)));
+        System.out.println("Input: Quantity(500.0, GRAM).convertTo(POUND) → Output: " + formatQuantity(new Quantity(500.0, WeightUnit.GRAM).convertTo(WeightUnit.POUND)));
+        System.out.println("Input: Quantity(0.0, KILOGRAM).convertTo(GRAM) → Output: " + formatQuantity(new Quantity(0.0, WeightUnit.KILOGRAM).convertTo(WeightUnit.GRAM)));
+        System.out.println();
+
+        System.out.println("Addition Operations (Implicit Target Unit):");
+        System.out.println("Input: Quantity(1.0, KILOGRAM).add(Quantity(2.0, KILOGRAM)) → Output: " + formatQuantity(new Quantity(1.0, WeightUnit.KILOGRAM).add(new Quantity(2.0, KILOGRAM))));
+        System.out.println("Input: Quantity(1.0, KILOGRAM).add(Quantity(1000.0, GRAM)) → Output: " + formatQuantity(new Quantity(1.0, WeightUnit.KILOGRAM).add(new Quantity(1000.0, GRAM))));
+        System.out.println("Input: Quantity(500.0, GRAM).add(Quantity(0.5, KILOGRAM)) → Output: " + formatQuantity(new Quantity(500.0, WeightUnit.GRAM).add(new Quantity(0.5, WeightUnit.KILOGRAM))));
+        System.out.println();
+
+        System.out.println("Addition Operations (Explicit Target Unit):");
+        System.out.println("Input: Quantity(1.0, KILOGRAM).add(Quantity(1000.0, GRAM), GRAM) → Output: " + formatQuantity(new Quantity(1.0, WeightUnit.KILOGRAM).add(new Quantity(1000.0, GRAM), WeightUnit.GRAM)));
+        System.out.println("Input: Quantity(1.0, POUND).add(Quantity(453.592, GRAM), POUND) → Output: " + formatQuantity(new Quantity(1.0, WeightUnit.POUND).add(new Quantity(453.592, GRAM), WeightUnit.POUND)));
+        System.out.println("Input: Quantity(2.0, KILOGRAM).add(Quantity(4.0, POUND), KILOGRAM) → Output: " + formatQuantity(new Quantity(2.0, WeightUnit.KILOGRAM).add(new Quantity(4.0, POUND), WeightUnit.KILOGRAM)));
+        System.out.println();
+
+        System.out.println("Category Incompatibility:");
+        System.out.println("Input: Quantity(1.0, KILOGRAM).equals(Quantity(1.0, FOOT)) → Output: " + new Quantity(1.0, WeightUnit.KILOGRAM).equals(new Quantity(1.0, LengthUnit.FEET)));
     }
 }
