@@ -27,6 +27,10 @@ import static com.app.quantitymeasurement.unit.TemperatureUnit.*;
 
 class QuantityMeasurementAppTest {
 
+
+    // =========================================================================
+    // UC1: Feet Measurement Equality
+    // =========================================================================
     @Test
     void testEquality_SameValue() {
         QuantityMeasurementApp.Feet feet1 = new QuantityMeasurementApp.Feet(1.0);
@@ -59,6 +63,9 @@ class QuantityMeasurementAppTest {
         assertEquals(feet, feet);
     }
 
+    // =========================================================================
+    // UC2: Feet and Inches Measurement Equality
+    // =========================================================================
     @Test
     void testInchesEquality_SameValue() {
         QuantityMeasurementApp.Inches inches1 = new QuantityMeasurementApp.Inches(1.0);
@@ -98,6 +105,9 @@ class QuantityMeasurementAppTest {
         assertNotEquals(feet, inches);
     }
 
+    // =========================================================================
+    // UC3: Generic Quantity Class (DRY Principle)
+    // =========================================================================
     @Test
     void testEquality_FeetToFeet_SameValue() {
         Quantity q1 = new Quantity(1.0, "feet");
@@ -163,6 +173,9 @@ class QuantityMeasurementAppTest {
         assertNotEquals(null, q);
     }
 
+    // =========================================================================
+    // UC4: Extended Length Units (Yards and Centimeters)
+    // =========================================================================
     @Test
     void testEquality_YardToYard_SameValue() {
         Quantity q1 = new Quantity(1.0, YARDS);
@@ -280,6 +293,10 @@ class QuantityMeasurementAppTest {
         assertEquals(q1, q3);
     }
 
+
+    // =========================================================================
+    // UC5: Explicit Unit Conversion API
+    // =========================================================================
     @Test
     void testConversion_FeetToInches() {
         assertEquals(12.0, QuantityLength.convert(1.0, FEET, INCHES), 1e-6);
@@ -356,6 +373,10 @@ class QuantityMeasurementAppTest {
         assertEquals(12.0, converted.getValue(), 1e-6);
     }
 
+
+    // =========================================================================
+    // UC6: Addition of Compatible Length Units
+    // =========================================================================
     @Test
     void testAddition_SameUnit_FeetPlusFeet() {
         QuantityLength l1 = new QuantityLength(1.0, FEET);
@@ -461,6 +482,9 @@ class QuantityMeasurementAppTest {
         assertEquals(0.003, result.getValue(), 1e-6);
     }
 
+    // =========================================================================
+    // UC7: Addition with Explicit Target Unit Specification
+    // =========================================================================
     @Test
     void testAddition_ExplicitTargetUnit_Feet() {
         QuantityLength l1 = new QuantityLength(1.0, FEET);
@@ -584,6 +608,9 @@ class QuantityMeasurementAppTest {
         assertTrue(Math.abs(result.getValue() - 0.666667) < 1e-3);
     }
 
+    // =========================================================================
+    // UC8: Refactoring Unit Conversion logic into standalone Unit classes
+    // =========================================================================
     @Test
     void testLengthUnitEnum_FeetConstant() {
         assertEquals(1.0, FEET.getConversionFactor());
@@ -717,6 +744,9 @@ class QuantityMeasurementAppTest {
         assertEquals(2.0 / 3.0, result.getValue(), 1e-6);
     }
 
+    // =========================================================================
+    // UC9: Weight Category Support (Kilogram, Gram, Pound)
+    // =========================================================================
     @Test
     void testArchitecturalScalability_MultipleCategories() {
         double kilogramsInBase = WeightUnit.KILOGRAM.convertToBaseUnit(2.5);
@@ -967,6 +997,9 @@ class QuantityMeasurementAppTest {
         assertEquals(q1.hashCode(), q2.hashCode());
     }
 
+    // =========================================================================
+    // UC10: Bounded Generic Parameter and Common IMeasurable Unit Contract
+    // =========================================================================
     @Test
     void testIMeasurableInterface_LengthUnitImplementation() {
         IMeasurable feet = LengthUnit.FEET;
@@ -1116,6 +1149,9 @@ class QuantityMeasurementAppTest {
         assertEquals(WeightUnit.KILOGRAM, q2.getUnit());
     }
 
+    // =========================================================================
+    // UC12: Subtraction, Division & Volume category (Liters, Milliliters, Gallons)
+    // =========================================================================
     @Test
     void testScalability_NewUnitEnumIntegration() {
         Quantity<VolumeUnit> q1 = new Quantity<>(1.0, VolumeUnit.GALLONS);
@@ -1562,6 +1598,10 @@ class QuantityMeasurementAppTest {
         assertEquals("Operand cannot be null", ex3.getMessage());
     }
 
+
+    // =========================================================================
+    // UC13: Centralized Arithmetic Logic (DRY validation and compute lambda dispatch)
+    // =========================================================================
     @Test
     @SuppressWarnings("unchecked")
     void testValidation_CrossCategory_ConsistentAcrossOperations() {
@@ -1704,6 +1744,9 @@ class QuantityMeasurementAppTest {
         assertEquals(50.0, multiply.applyAsDouble(10.0, 5.0), 1e-6);
     }
 
+    // =========================================================================
+    // UC14: Temperature category (Celsius, Fahrenheit, Kelvin) with offset-aware math
+    // =========================================================================
     @Test
     void testTemperatureEquality_CelsiusToCelsius_SameValue() {
         assertEquals(new Quantity<>(0.0, CELSIUS), new Quantity<>(0.0, CELSIUS));
