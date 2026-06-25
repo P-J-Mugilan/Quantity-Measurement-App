@@ -1,118 +1,71 @@
-# BridgeLabz RFP - Quantity Measurement Application Final Report
+# Quantity Measurement Persistent Integration Final Report (UC16)
 
-This report outlines the successful implementation of the Quantity Measurement Application using Java, Maven, JUnit, and N-Tier Architecture patterns.
+This report details the implementation of relational database integration with JDBC and custom connection pooling for the Quantity Measurement Application.
 
-## 1. Completed Use Cases
-
-- **UC0**: Setup Spring Boot Maven project structure.
-- **UC1**: Implemented Feet measurement equality check (reflexive, symmetric, consistency, nulls, type safety).
-- **UC2**: Extended equality checking to Inches.
-- **UC3**: Refactored design using a generic `Quantity` class and `LengthUnit` enum to enforce DRY.
-- **UC4**: Extended unit support to Yards and Centimeters, with dynamic string representation formatting.
-- **UC5**: Implemented unit-to-unit conversions.
-- **UC6**: Implemented arithmetic addition of same-category units.
-- **UC7**: Overloaded addition to specify custom target units.
-- **UC8**: Extracted unit-related conversion logic into standalone classes.
-- **UC9**: Extended system to support Weight measurements (Kilograms, Grams, Pounds) with strict category validations.
-- **UC10**: Refactored enums under a unified `IMeasurable` interface for modularity and scalability.
-- **UC12**: Implemented Subtraction and Division operations on quantities and introduced Volume category (Liters, Milliliters, Gallons).
-- **UC13**: Centralized validation and computation logic using `ArithmeticOperation` to eliminate boilerplate.
-- **UC14**: Refactored `IMeasurable` interface to dynamically support optional operations, and implemented the Temperature category (Celsius, Fahrenheit, Kelvin) blocking arithmetic.
-- **UC15**: Refactored the monolithic application into an N-Tier architecture consisting of:
-  - **Controller Layer** (`QuantityMeasurementController`): Handles orchestration and DTO contracts.
-  - **Service Layer** (`QuantityMeasurementServiceImpl`): Manages core business rules, operations, and validations.
-  - **Repository Layer** (`QuantityMeasurementCacheRepository`): Singleton in-memory list serialized/deserialized to disk (`measurements_cache.ser`).
-  - **Entity/Model Layer** (`QuantityDTO`, `QuantityModel`, `QuantityMeasurementEntity`): Standardized communication models and POJOs.
+## Compilation and Code Integrity
+- **Target Release**: Target compiler release is set to **Java 21** (`<java.version>21</java.version>`).
+- **Build Status**: Compiles cleanly with Maven compiler plugin using JDK 21.0.11:
+  - Main application class compiles successfully.
+  - Test classes compile successfully.
 
 ---
 
-## 2. Project Structure
+## Persistent Architecture Overview
+1. **Connection Pooling (`ConnectionPool`)**: Thread-safe pool management dynamically loading JDBC credentials from `application.properties`. Includes active/idle pool stats monitoring and automatic connection refresh checks.
+2. **JDBC Persistence (`QuantityMeasurementDatabaseRepository`)**: Implements standard SQL parameterized queries. Incorporates resource cleanup routines (`ResultSet`, `PreparedStatement`, `Connection` releases) and error recovery with transaction rollbacks on failures.
+3. **Database Audit Trails**: Automatically writes audit history entries to `quantity_measurement_history` table for each comparison, conversion, and arithmetic operation execution.
+4. **Reorganized Structure**: Migration from flat monolithic files to clean N-Tier layered directories under `com.app.quantitymeasurement`.
+
+---
+
+## Validation and Verification Metrics
+
+### 1. Complete Test Suite Run (313 Tests Passed)
+Running `mvn clean test` compiles and validates all compatibility tests alongside new database, service, controller, and integration test coverage:
 
 ```text
-quantity-measurement-app
-├── pom.xml
-└── src
-    ├── main
-    │   └── java
-    │       └── com
-    │           └── bridgelabz
-    │               └── quantitymeasurement
-    │                   ├── AppendableObjectOutputStream.java
-    │                   ├── IMeasurable.java
-    │                   ├── IQuantityMeasurementRepository.java
-    │                   ├── IQuantityMeasurementService.java
-    │                   ├── LengthUnit.java
-    │                   ├── Quantity.java
-    │                   ├── QuantityDTO.java
-    │                   ├── QuantityLength.java
-    │                   ├── QuantityMeasurementApp.java
-    │                   ├── QuantityMeasurementAppApplication.java
-    │                   ├── QuantityMeasurementCacheRepository.java
-    │                   ├── QuantityMeasurementController.java
-    │                   ├── QuantityMeasurementEntity.java
-    │                   ├── QuantityMeasurementException.java
-    │                   ├── QuantityMeasurementFactory.java
-    │                   ├── QuantityMeasurementServiceImpl.java
-    │                   ├── QuantityModel.java
-    │                   ├── QuantityWeight.java
-    │                   ├── TemperatureUnit.java
-    │                   ├── VolumeUnit.java
-    │                   └── WeightUnit.java
-    └── test
-        └── java
-            └── com
-                └── bridgelabz
-                    └── quantitymeasurement
-                        ├── QuantityMeasurementAppApplicationTests.java
-                        └── QuantityMeasurementAppTest.java
+[INFO] Running com.app.quantitymeasurement.QuantityMeasurementAppApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.715 s
+[INFO] Running com.app.quantitymeasurement.QuantityMeasurementAppTest
+[INFO] Tests run: 286, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.342 s
+[INFO] Running com.app.quantitymeasurement.repository.QuantityMeasurementDatabaseRepositoryTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.107 s
+[INFO] Running com.app.quantitymeasurement.service.QuantityMeasurementServiceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s
+[INFO] Running com.app.quantitymeasurement.controller.QuantityMeasurementControllerTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.068 s
+[INFO] Running com.app.quantitymeasurement.integrationTests.QuantityMeasurementIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 313, Failures: 0, Errors: 0, Skipped: 0
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
 ```
 
----
+### 2. End-to-End Orchestration Results
+Executing the main CLI class (`com.app.quantitymeasurement.QuantityMeasurementApp`) demonstrates smooth integration behavior:
 
-## 3. Git Commit History
-
-1. `UC0: Setup project structure`
-2. `UC1: Implement feet measurement equality`
-3. `UC2: Implement feet and inches measurement equality`
-4. `UC3: Implement generic Quantity class to eliminate duplicate code`
-5. `UC4: Extend LengthUnit with YARDS and CENTIMETERS`
-6. `UC5: Implement unit-to-unit conversion API`
-7. `UC6: Implement addition of two length units`
-8. `UC7: Implement addition with explicit target unit specification`
-9. `UC8: Refactor LengthUnit with conversion responsibility`
-10. `UC9: Add weight measurement capability`
-11. `UC10: Implement generic Quantity class with IMeasurable interface`
-12. `UC11: Implement subtraction and division operations on generic Quantity measurements`
-13. `UC12: Centralize arithmetic logic and validation in Quantity class`
-14. `UC13: Implement temperature measurement with selective arithmetic support`
-15. `UC15: Refactor monolithic Quantity Measurement Application into N-Tier Architecture`
-
----
-
-## 4. Validation Summary
-
-- **Automated Tests**: Total 287 unit/integration tests successfully run and passed via Maven with zero failures.
-- **Manual Verification**: Execution of `QuantityMeasurementApp.main()` matches the expected results for N-Tier orchestration:
 ```text
 ==================================================
-   QUANTITY MEASUREMENT SYSTEM - N-TIER REFAC   
+   QUANTITY MEASUREMENT SYSTEM - DATABASE PERSIST 
 ==================================================
-
-Example 1: Length Equality Demonstration
+Initializing Quantity Measurement Application...
+Application initialized successfully with repository: QuantityMeasurementDatabaseRepository
+Example 1: Saving a Quantity Comparison to Database
 Input: equals(1.0 FEET, 12.0 INCHES) -> Output: true
-
 Example 2: Temperature Addition Attempt
-Input: add(100.0 CELSIUS, 50.0 CELSIUS) -> Output: Throws UnsupportedOperationException: "Temperature does not support addition"
-
+Output: Throws UnsupportedOperationException: "Temperature does not support addition"
 Example 3: Cross-Category Operation Prevention
-Input: add(1.0 FEET, 1.0 KILOGRAM) -> Output: Throws QuantityMeasurementException: "Incompatible measurement categories"
-
+Output: Throws QuantityMeasurementException: "Incompatible measurement categories"
+Connection Pool Management Stats: Pool size: 5, Active connections: 0
+Retrieving Measurements from DB (Total: 3):
+Saved Measurement Record: QuantityMeasurementEntity{id=1, operationType='COMPARE', firstOperand=1.0 FEET, secondOperand=12.0 INCH, result=1.0}
+Saved Measurement Record: QuantityMeasurementEntity{Error in ADD: Temperature does not support addition}
+Saved Measurement Record: QuantityMeasurementEntity{Error in ADD: Incompatible measurement categories}
+Deleting all measurements from repository...
+Closing resources held by repository...
 ==================================================
 ```
-
----
-
-## 5. Key Assumptions
-- The database is represented as a thread-safe singleton cache serialized sequentially to a local binary file.
-- Single-operand operations (e.g. unit conversions) require mapping input DTOs to service models, converting them, and storing the conversion action in the database log history.
-- Operations of incompatible categories (e.g., adding Feets and Kilograms) throw custom `QuantityMeasurementException` which is caught, converted to error entities, logged to database/disk, and bubbled up.
