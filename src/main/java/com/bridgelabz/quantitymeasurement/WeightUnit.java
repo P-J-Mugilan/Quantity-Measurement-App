@@ -37,6 +37,16 @@ public enum WeightUnit implements IMeasurable {
         return this.name();
     }
 
+    @Override
+    public String getMeasurementType() {
+        return "WEIGHT";
+    }
+
+    @Override
+    public IMeasurable getUnitInstance(String unitName) {
+        return fromString(unitName);
+    }
+
     public static WeightUnit fromString(String unitStr) {
         if (unitStr == null) {
             throw new IllegalArgumentException("Unit cannot be null");

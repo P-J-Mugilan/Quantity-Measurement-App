@@ -50,6 +50,16 @@ public enum TemperatureUnit implements IMeasurable {
         return this.name();
     }
 
+    @Override
+    public String getMeasurementType() {
+        return "TEMPERATURE";
+    }
+
+    @Override
+    public IMeasurable getUnitInstance(String unitName) {
+        return fromString(unitName);
+    }
+
     private static final SupportsArithmetic temperatureSupportsArithmetic = () -> false;
 
     @Override
