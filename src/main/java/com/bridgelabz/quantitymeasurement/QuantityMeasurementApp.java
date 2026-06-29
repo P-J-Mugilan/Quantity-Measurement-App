@@ -3,10 +3,10 @@ package com.bridgelabz.quantitymeasurement;
 public class QuantityMeasurementApp {
 
     public static class Feet {
-        private final double value;
+        private final Quantity quantity;
 
         public Feet(double value) {
-            this.value = value;
+            this.quantity = new Quantity(value, LengthUnit.FEET);
         }
 
         @Override
@@ -17,16 +17,16 @@ public class QuantityMeasurementApp {
             if (obj == null || getClass() != obj.getClass()) {
                 return false;
             }
-            Feet feet = (Feet) obj;
-            return Double.compare(feet.value, this.value) == 0;
+            Feet other = (Feet) obj;
+            return this.quantity.equals(other.quantity);
         }
     }
 
     public static class Inches {
-        private final double value;
+        private final Quantity quantity;
 
         public Inches(double value) {
-            this.value = value;
+            this.quantity = new Quantity(value, LengthUnit.INCH);
         }
 
         @Override
@@ -37,8 +37,8 @@ public class QuantityMeasurementApp {
             if (obj == null || getClass() != obj.getClass()) {
                 return false;
             }
-            Inches inches = (Inches) obj;
-            return Double.compare(inches.value, this.value) == 0;
+            Inches other = (Inches) obj;
+            return this.quantity.equals(other.quantity);
         }
     }
 
@@ -51,9 +51,14 @@ public class QuantityMeasurementApp {
     }
 
     public static void main(String[] args) {
-        System.out.println("Input: 1.0 inch and 1.0 inch");
-        System.out.println("Output: Equal (" + compareInches(1.0, 1.0) + ")");
-        System.out.println("Input: 1.0 ft and 1.0 ft");
-        System.out.println("Output: Equal (" + compareFeet(1.0, 1.0) + ")");
+        Quantity q1 = new Quantity(1.0, "feet");
+        Quantity q2 = new Quantity(12.0, "inches");
+        System.out.println("Input: Quantity(1.0, \"feet\") and Quantity(12.0, \"inches\")");
+        System.out.println("Output: Equal (" + q1.equals(q2) + ")");
+
+        Quantity q3 = new Quantity(1.0, "inch");
+        Quantity q4 = new Quantity(1.0, "inch");
+        System.out.println("Input: Quantity(1.0, \"inch\") and Quantity(1.0, \"inch\")");
+        System.out.println("Output: Equal (" + q3.equals(q4) + ")");
     }
 }
