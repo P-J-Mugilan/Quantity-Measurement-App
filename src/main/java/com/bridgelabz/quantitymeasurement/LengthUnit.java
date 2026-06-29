@@ -2,7 +2,10 @@ package com.bridgelabz.quantitymeasurement;
 
 public enum LengthUnit {
     FEET(1.0),
-    INCH(1.0 / 12.0);
+    INCH(1.0 / 12.0),
+    INCHES(1.0 / 12.0),
+    YARDS(3.0),
+    CENTIMETERS(0.393701 / 12.0);
 
     public final double conversionFactor;
 
@@ -25,6 +28,14 @@ public enum LengthUnit {
             case "inch":
             case "inches":
                 return INCH;
+            case "yard":
+            case "yards":
+            case "yd":
+                return YARDS;
+            case "centimeter":
+            case "centimeters":
+            case "cm":
+                return CENTIMETERS;
             default:
                 throw new IllegalArgumentException("Unsupported unit: " + unitStr);
         }
