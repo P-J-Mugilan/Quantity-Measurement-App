@@ -1,105 +1,88 @@
 package com.bridgelabz.quantitymeasurement;
 
-public class Quantity {
-    private final Object delegate;
+public class Quantity<U extends IMeasurable> {
+    protected final double value;
+    protected final U unit;
 
-    public Quantity(double value, LengthUnit unit) {
-        this.delegate = new QuantityLength(value, unit);
+    public Quantity(double value, U unit) {
+        if (unit == null) {
+            throw new IllegalArgumentException("Unit cannot be null");
+        }
+        if (!Double.isFinite(value)) {
+            throw new IllegalArgumentException("Value must be a finite number");
+        }
+        this.value = value;
+        this.unit = unit;
     }
 
-    public Quantity(double value, WeightUnit unit) {
-        this.delegate = new QuantityWeight(value, unit);
-    }
-
+    @SuppressWarnings("unchecked")
     public Quantity(double value, String unitStr) {
         if (unitStr == null) {
             throw new IllegalArgumentException("Unit cannot be null");
         }
-        LengthUnit lengthUnit = null;
+        if (!Double.isFinite(value)) {
+            throw new IllegalArgumentException("Value must be a finite number");
+        }
+        IMeasurable parsedUnit = null;
         try {
-            lengthUnit = LengthUnit.fromString(unitStr);
+            parsedUnit = LengthUnit.fromString(unitStr);
         } catch (IllegalArgumentException e) {
             // ignore
         }
 
-        if (lengthUnit != null) {
-            this.delegate = new QuantityLength(value, lengthUnit);
-        } else {
-            WeightUnit weightUnit = WeightUnit.fromString(unitStr);
-            this.delegate = new QuantityWeight(value, weightUnit);
+        if (parsedUnit == null) {
+            try {
+                parsedUnit = WeightUnit.fromString(unitStr);
+            } catch (IllegalArgumentException e) {
+                // ignore
+            }
         }
-    }
 
-    public Object getDelegate() {
-        return delegate;
+        if (parsedUnit == null) {
+            throw new IllegalArgumentException("Unsupported unit: " + unitStr);
+        }
+
+        this.value = value;
+        this.unit = (U) parsedUnit;
     }
 
     public double getValue() {
-        if (delegate instanceof QuantityLength) {
-            return ((QuantityLength) delegate).getValue();
-        } else {
-            return ((QuantityWeight) delegate).getValue();
-        }
+        return value;
     }
 
-    public Object getUnit() {
-        if (delegate instanceof QuantityLength) {
-            return ((QuantityLength) delegate).getUnit();
-        } else {
-            return ((QuantityWeight) delegate).getUnit();
-        }
+    public U getUnit() {
+        return unit;
     }
 
-    public Quantity convertTo(LengthUnit targetUnit) {
-        if (delegate instanceof QuantityLength) {
-            QuantityLength res = ((QuantityLength) delegate).convertTo(targetUnit);
-            return new Quantity(res.getValue(), res.getUnit());
-        }
-        throw new IllegalArgumentException("Cannot convert weight to length");
+    public double getValueInBaseUnit() {
+        return this.unit.convertToBaseUnit(this.value);
     }
 
-    public Quantity convertTo(WeightUnit targetUnit) {
-        if (delegate instanceof QuantityWeight) {
-            QuantityWeight res = ((QuantityWeight) delegate).convertTo(targetUnit);
-            return new Quantity(res.getValue(), res.getUnit());
+    public Quantity<U> convertTo(U targetUnit) {
+        if (targetUnit == null) {
+            throw new IllegalArgumentException("Target unit cannot be null");
         }
-        throw new IllegalArgumentException("Cannot convert length to weight");
+        double convertedValue = this.unit.convertToBaseUnit(this.value) / targetUnit.getConversionFactor();
+        return new Quantity<>(convertedValue, targetUnit);
     }
 
-    public Quantity add(Quantity other) {
+    public Quantity<U> add(Quantity<U> other) {
         if (other == null) {
             throw new IllegalArgumentException("Operand cannot be null");
         }
-        if (this.delegate instanceof QuantityLength && other.delegate instanceof QuantityLength) {
-            QuantityLength res = ((QuantityLength) this.delegate).add((QuantityLength) other.delegate);
-            return new Quantity(res.getValue(), res.getUnit());
-        } else if (this.delegate instanceof QuantityWeight && other.delegate instanceof QuantityWeight) {
-            QuantityWeight res = ((QuantityWeight) this.delegate).add((QuantityWeight) other.delegate);
-            return new Quantity(res.getValue(), res.getUnit());
-        }
-        throw new IllegalArgumentException("Cannot add incompatible categories");
+        return add(other, this.unit);
     }
 
-    public Quantity add(Quantity other, LengthUnit targetUnit) {
+    public Quantity<U> add(Quantity<U> other, U targetUnit) {
         if (other == null) {
             throw new IllegalArgumentException("Operand cannot be null");
         }
-        if (this.delegate instanceof QuantityLength && other.delegate instanceof QuantityLength) {
-            QuantityLength res = ((QuantityLength) this.delegate).add((QuantityLength) other.delegate, targetUnit);
-            return new Quantity(res.getValue(), res.getUnit());
+        if (targetUnit == null) {
+            throw new IllegalArgumentException("Target unit cannot be null");
         }
-        throw new IllegalArgumentException("Incompatible types or target unit");
-    }
-
-    public Quantity add(Quantity other, WeightUnit targetUnit) {
-        if (other == null) {
-            throw new IllegalArgumentException("Operand cannot be null");
-        }
-        if (this.delegate instanceof QuantityWeight && other.delegate instanceof QuantityWeight) {
-            QuantityWeight res = ((QuantityWeight) this.delegate).add((QuantityWeight) other.delegate, targetUnit);
-            return new Quantity(res.getValue(), res.getUnit());
-        }
-        throw new IllegalArgumentException("Incompatible types or target unit");
+        double sumInBase = this.unit.convertToBaseUnit(this.value) + other.unit.convertToBaseUnit(other.value);
+        double sumInTarget = sumInBase / targetUnit.getConversionFactor();
+        return new Quantity<>(sumInTarget, targetUnit);
     }
 
     @Override
@@ -111,19 +94,24 @@ public class Quantity {
             return false;
         }
         if (obj instanceof Quantity) {
-            Quantity other = (Quantity) obj;
-            return this.delegate.equals(other.delegate);
+            Quantity<?> other = (Quantity<?>) obj;
+            if (this.unit.getClass() != other.unit.getClass()) {
+                return false;
+            }
+            double diff = Math.abs(this.getValueInBaseUnit() - other.getValueInBaseUnit());
+            return diff < 0.01;
         }
-        return this.delegate.equals(obj);
+        return false;
     }
 
     @Override
     public int hashCode() {
-        return delegate.hashCode();
+        double roundedVal = Math.round(getValueInBaseUnit() * 100.0) / 100.0;
+        return Double.hashCode(roundedVal);
     }
 
     @Override
     public String toString() {
-        return delegate.toString();
+        return "Quantity(" + value + ", " + unit + ")";
     }
 }
