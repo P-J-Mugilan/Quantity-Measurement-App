@@ -1,4 +1,4 @@
-package com.app.quantitymeasurement.entity;
+package com.app.quantitymeasurement.model;
 
 import java.io.IOException;
 import java.io.ObjectOutputStream;

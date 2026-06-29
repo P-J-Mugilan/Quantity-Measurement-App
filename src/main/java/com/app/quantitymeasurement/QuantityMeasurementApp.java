@@ -1,38 +1,32 @@
 package com.app.quantitymeasurement;
 
 import com.app.quantitymeasurement.controller.QuantityMeasurementController;
-import com.app.quantitymeasurement.entity.*;
+import com.app.quantitymeasurement.model.*;
 import com.app.quantitymeasurement.unit.*;
-import com.app.quantitymeasurement.repository.IQuantityMeasurementRepository;
-import com.app.quantitymeasurement.services.IQuantityMeasurementService;
+import com.app.quantitymeasurement.repository.QuantityMeasurementRepository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.SpringApplication;
+import org.springframework.context.ApplicationContext;
 
 import java.util.List;
-
-import static com.app.quantitymeasurement.unit.LengthUnit.*;
-import static com.app.quantitymeasurement.unit.WeightUnit.*;
-import static com.app.quantitymeasurement.unit.VolumeUnit.*;
-import static com.app.quantitymeasurement.unit.TemperatureUnit.*;
 
 public class QuantityMeasurementApp {
     private static final Logger logger = LoggerFactory.getLogger(QuantityMeasurementApp.class);
     private static QuantityMeasurementApp instance;
     private final QuantityMeasurementController controller;
-    private final IQuantityMeasurementRepository repository;
+    private final QuantityMeasurementRepository repository;
 
-    private QuantityMeasurementApp() {
-        logger.info("Initializing Quantity Measurement Application...");
-        this.repository = QuantityMeasurementFactory.createRepository();
-        IQuantityMeasurementService service = QuantityMeasurementFactory.createService(repository);
-        this.controller = QuantityMeasurementFactory.createController(service);
-        logger.info("Application initialized successfully with repository: {}", repository.getClass().getSimpleName());
+    private QuantityMeasurementApp(ApplicationContext context) {
+        logger.info("Initializing Quantity Measurement Application from Spring Context...");
+        this.repository = context != null ? context.getBean(QuantityMeasurementRepository.class) : null;
+        this.controller = context != null ? context.getBean(QuantityMeasurementController.class) : null;
     }
 
     public static synchronized QuantityMeasurementApp getInstance() {
         if (instance == null) {
-            instance = new QuantityMeasurementApp();
+            instance = new QuantityMeasurementApp(null);
         }
         return instance;
     }
@@ -41,18 +35,19 @@ public class QuantityMeasurementApp {
         return controller;
     }
 
-    public IQuantityMeasurementRepository getRepository() {
+    public QuantityMeasurementRepository getRepository() {
         return repository;
     }
 
     public void closeResources() {
         logger.info("Closing resources held by repository...");
-        repository.releaseResources();
     }
 
     public void deleteAllMeasurements() {
         logger.info("Deleting all measurements from repository...");
-        repository.deleteAll();
+        if (repository != null) {
+            repository.deleteAll();
+        }
     }
 
     // =========================================================================
@@ -169,37 +164,27 @@ public class QuantityMeasurementApp {
         return q1.divide(q2);
     }
 
-    private static String formatQuantity(Quantity<?> q) {
-        double val = q.getValue();
-        if (val == Math.floor(val)) {
-            return "Quantity(" + (int)val + ".0, " + q.getUnit() + ")";
-        }
-        double rounded = Math.round(val * 1000000.0) / 1000000.0;
-        double presentationRound = Math.round(val * 1000.0) / 1000.0;
-        if (presentationRound == Math.floor(presentationRound)) {
-            return "Quantity(" + (int)presentationRound + ".0, " + q.getUnit() + ")";
-        }
-        return "Quantity(" + (val < 0 || presentationRound < 0 ? "-" : "") + "~" + Math.abs(presentationRound) + ", " + q.getUnit() + ")";
-    }
-
     // =========================================================================
-    // MAIN METHOD (N-Tier Controller Demonstrations with Logger)
+    // MAIN METHOD (Spring Boot Controller Demonstrations with Logger)
     // =========================================================================
 
     public static void main(String[] args) {
         logger.info("==================================================");
-        logger.info("   QUANTITY MEASUREMENT SYSTEM - DATABASE PERSIST ");
+        logger.info("   QUANTITY MEASUREMENT SYSTEM - SPRING BOOT JPA ");
         logger.info("==================================================");
 
-        QuantityMeasurementApp app = getInstance();
-        QuantityMeasurementController controller = app.getController();
+        ApplicationContext context = SpringApplication.run(QuantityMeasurementAppApplication.class, args);
+        instance = new QuantityMeasurementApp(context);
+        QuantityMeasurementController controller = instance.getController();
 
         logger.info("Example 1: Saving a Quantity Comparison to Database");
         try {
             QuantityDTO first = new QuantityDTO(1.0, "FEET");
+            first.setMeasurementType("LENGTH");
             QuantityDTO second = new QuantityDTO(12.0, "INCHES");
-            QuantityDTO result = controller.performCompare(first, second);
-            logger.info("Input: equals(1.0 FEET, 12.0 INCHES) -> Output: {}", result.getComparisonResult());
+            second.setMeasurementType("LENGTH");
+            QuantityMeasurementDTO result = controller.compare(new QuantityInputDTO(first, second, null)).getBody();
+            logger.info("Input: equals(1.0 FEET, 12.0 INCHES) -> Output: {}", result.getResultString());
         } catch (Exception e) {
             logger.error("Error comparing quantities", e);
         }
@@ -207,33 +192,35 @@ public class QuantityMeasurementApp {
         logger.info("Example 2: Temperature Addition Attempt");
         try {
             QuantityDTO t1 = new QuantityDTO(100.0, "CELSIUS");
+            t1.setMeasurementType("TEMPERATURE");
             QuantityDTO t2 = new QuantityDTO(50.0, "CELSIUS");
-            controller.performAdd(t1, t2, "CELSIUS");
+            t2.setMeasurementType("TEMPERATURE");
+            controller.add(new QuantityInputDTO(t1, t2, "CELSIUS"));
         } catch (Exception e) {
-            logger.info("Output: Throws UnsupportedOperationException: \"{}\"", e.getMessage());
+            logger.info("Output: Throws Exception: \"{}\"", e.getMessage());
         }
 
         logger.info("Example 3: Cross-Category Operation Prevention");
         try {
             QuantityDTO len = new QuantityDTO(1.0, "FEET");
+            len.setMeasurementType("LENGTH");
             QuantityDTO wt = new QuantityDTO(1.0, "KILOGRAM");
-            controller.performAdd(len, wt, "FEET");
+            wt.setMeasurementType("WEIGHT");
+            controller.add(new QuantityInputDTO(len, wt, "FEET"));
         } catch (Exception e) {
-            logger.info("Output: Throws QuantityMeasurementException: \"{}\"", e.getMessage());
+            logger.info("Output: Throws Exception: \"{}\"", e.getMessage());
         }
 
-        // Print Connection Pool status and all measurements
-        logger.info("Connection Pool Management Stats: {}", app.getRepository().getPoolStatistics());
-
-        List<QuantityMeasurementEntity> list = app.getRepository().getAllMeasurements();
-        logger.info("Retrieving Measurements from DB (Total: {}):", list.size());
-        for (QuantityMeasurementEntity entity : list) {
-            logger.info("Saved Measurement Record: {}", entity);
+        if (instance.getRepository() != null) {
+            List<QuantityMeasurementEntity> list = instance.getRepository().findAll();
+            logger.info("Retrieving Measurements from DB (Total: {}):", list.size());
+            for (QuantityMeasurementEntity entity : list) {
+                logger.info("Saved Measurement Record: {}", entity);
+            }
         }
 
-        // Clean up database records at termination and release resource pool
-        app.deleteAllMeasurements();
-        app.closeResources();
+        // Clean up database records at termination
+        instance.deleteAllMeasurements();
         logger.info("==================================================");
     }
 }
