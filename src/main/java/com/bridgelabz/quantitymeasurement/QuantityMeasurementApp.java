@@ -2,6 +2,7 @@ package com.bridgelabz.quantitymeasurement;
 
 import static com.bridgelabz.quantitymeasurement.LengthUnit.*;
 import static com.bridgelabz.quantitymeasurement.WeightUnit.*;
+import static com.bridgelabz.quantitymeasurement.VolumeUnit.*;
 
 public class QuantityMeasurementApp {
 
@@ -94,6 +95,27 @@ public class QuantityMeasurementApp {
         return q1.add(q2, targetUnit);
     }
 
+    public static <U extends IMeasurable> Quantity<U> demonstrateSubtraction(Quantity<U> q1, Quantity<U> q2) {
+        if (q1 == null) {
+            throw new IllegalArgumentException("Operand cannot be null");
+        }
+        return q1.subtract(q2);
+    }
+
+    public static <U extends IMeasurable> Quantity<U> demonstrateSubtraction(Quantity<U> q1, Quantity<U> q2, U targetUnit) {
+        if (q1 == null) {
+            throw new IllegalArgumentException("Operand cannot be null");
+        }
+        return q1.subtract(q2, targetUnit);
+    }
+
+    public static <U extends IMeasurable> double demonstrateDivision(Quantity<U> q1, Quantity<U> q2) {
+        if (q1 == null) {
+            throw new IllegalArgumentException("Operand cannot be null");
+        }
+        return q1.divide(q2);
+    }
+
     private static String formatQuantity(Quantity<?> q) {
         double val = q.getValue();
         if (val == Math.floor(val)) {
@@ -162,5 +184,64 @@ public class QuantityMeasurementApp {
 
         System.out.println("Category Incompatibility:");
         System.out.println("Input: Quantity(1.0, KILOGRAM).equals(Quantity(1.0, FOOT)) → Output: " + demonstrateEquality(new Quantity<>(1.0, WeightUnit.KILOGRAM), new Quantity<>(1.0, LengthUnit.FEET)));
+
+        System.out.println();
+        System.out.println("Subtraction with Implicit Target Unit:");
+        System.out.println("Input: new Quantity<>(10.0, FEET).subtract(new Quantity<>(6.0, INCHES)) → Output: " + formatQuantity(demonstrateSubtraction(new Quantity<>(10.0, FEET), new Quantity<>(6.0, INCHES))));
+        System.out.println("Input: new Quantity<>(10.0, KILOGRAM).subtract(new Quantity<>(5000.0, GRAM)) → Output: " + formatQuantity(demonstrateSubtraction(new Quantity<>(10.0, KILOGRAM), new Quantity<>(5000.0, GRAM))));
+        System.out.println("Input: new Quantity<>(5.0, LITERS).subtract(new Quantity<>(500.0, MILLILITERS)) → Output: " + formatQuantity(demonstrateSubtraction(new Quantity<>(5.0, LITERS), new Quantity<>(500.0, MILLILITERS))));
+        System.out.println();
+
+        System.out.println("Subtraction with Explicit Target Unit:");
+        System.out.println("Input: new Quantity<>(10.0, FEET).subtract(new Quantity<>(6.0, INCHES), INCHES) → Output: " + formatQuantity(demonstrateSubtraction(new Quantity<>(10.0, FEET), new Quantity<>(6.0, INCHES), INCHES)));
+        System.out.println("Input: new Quantity<>(10.0, KILOGRAM).subtract(new Quantity<>(5000.0, GRAM), GRAM) → Output: " + formatQuantity(demonstrateSubtraction(new Quantity<>(10.0, KILOGRAM), new Quantity<>(5000.0, GRAM), GRAM)));
+        System.out.println("Input: new Quantity<>(5.0, LITERS).subtract(new Quantity<>(2.0, LITERS), MILLILITERS) → Output: " + formatQuantity(demonstrateSubtraction(new Quantity<>(5.0, LITERS), new Quantity<>(2.0, LITERS), MILLILITERS)));
+        System.out.println();
+
+        System.out.println("Subtraction Resulting in Negative Values:");
+        System.out.println("Input: new Quantity<>(5.0, FEET).subtract(new Quantity<>(10.0, FEET)) → Output: " + formatQuantity(demonstrateSubtraction(new Quantity<>(5.0, FEET), new Quantity<>(10.0, FEET))));
+        System.out.println("Input: new Quantity<>(2.0, KILOGRAM).subtract(new Quantity<>(5.0, KILOGRAM)) → Output: " + formatQuantity(demonstrateSubtraction(new Quantity<>(2.0, KILOGRAM), new Quantity<>(5.0, KILOGRAM))));
+        System.out.println();
+
+        System.out.println("Subtraction Resulting in Zero:");
+        System.out.println("Input: new Quantity<>(10.0, FEET).subtract(new Quantity<>(120.0, INCHES)) → Output: " + formatQuantity(demonstrateSubtraction(new Quantity<>(10.0, FEET), new Quantity<>(120.0, INCHES))));
+        System.out.println("Input: new Quantity<>(1.0, LITERS).subtract(new Quantity<>(1000.0, MILLILITERS)) → Output: " + formatQuantity(demonstrateSubtraction(new Quantity<>(1.0, LITERS), new Quantity<>(1000.0, MILLILITERS))));
+        System.out.println();
+
+        System.out.println("Division Operations:");
+        System.out.println("Input: new Quantity<>(10.0, FEET).divide(new Quantity<>(2.0, FEET)) → Output: " + demonstrateDivision(new Quantity<>(10.0, FEET), new Quantity<>(2.0, FEET)));
+        System.out.println("Input: new Quantity<>(10.0, FEET).divide(new Quantity<>(5.0, FEET)) → Output: " + demonstrateDivision(new Quantity<>(10.0, FEET), new Quantity<>(5.0, FEET)));
+        System.out.println("Input: new Quantity<>(24.0, INCHES).divide(new Quantity<>(2.0, FEET)) → Output: " + demonstrateDivision(new Quantity<>(24.0, INCHES), new Quantity<>(2.0, FEET)));
+        System.out.println("Input: new Quantity<>(10.0, KILOGRAM).divide(new Quantity<>(5.0, KILOGRAM)) → Output: " + demonstrateDivision(new Quantity<>(10.0, KILOGRAM), new Quantity<>(5.0, KILOGRAM)));
+        System.out.println("Input: new Quantity<>(5.0, LITERS).divide(new Quantity<>(10.0, LITERS)) → Output: " + demonstrateDivision(new Quantity<>(5.0, LITERS), new Quantity<>(10.0, LITERS)));
+        System.out.println();
+
+        System.out.println("Division with Different Units (Same Category):");
+        System.out.println("Input: new Quantity<>(12.0, INCHES).divide(new Quantity<>(1.0, FEET)) → Output: " + demonstrateDivision(new Quantity<>(12.0, INCHES), new Quantity<>(1.0, FEET)));
+        System.out.println("Input: new Quantity<>(2000.0, GRAM).divide(new Quantity<>(1.0, KILOGRAM)) → Output: " + demonstrateDivision(new Quantity<>(2000.0, GRAM), new Quantity<>(1.0, KILOGRAM)));
+        System.out.println("Input: new Quantity<>(1000.0, MILLILITERS).divide(new Quantity<>(1.0, LITERS)) → Output: " + demonstrateDivision(new Quantity<>(1000.0, MILLILITERS), new Quantity<>(1.0, LITERS)));
+        System.out.println();
+
+        System.out.println("Error Cases:");
+        try {
+            System.out.print("Input: new Quantity<>(10.0, FEET).subtract(null) → Output: ");
+            new Quantity<>(10.0, FEET).subtract(null);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Throws IllegalArgumentException");
+        }
+        try {
+            System.out.print("Input: new Quantity<>(10.0, FEET).divide(new Quantity<>(0.0, FEET)) → Output: ");
+            new Quantity<>(10.0, FEET).divide(new Quantity<>(0.0, FEET));
+        } catch (ArithmeticException e) {
+            System.out.println("Throws ArithmeticException");
+        }
+        try {
+            System.out.print("Input: new Quantity<>(10.0, FEET).subtract(new Quantity<>(5.0, KILOGRAM)) → Output: ");
+            Quantity rawLength = new Quantity<>(10.0, FEET);
+            Quantity rawWeight = new Quantity<>(5.0, WeightUnit.KILOGRAM);
+            rawLength.subtract(rawWeight);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Throws IllegalArgumentException (cross-category)");
+        }
     }
 }
