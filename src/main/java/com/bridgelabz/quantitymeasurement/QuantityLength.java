@@ -64,6 +64,16 @@ public class QuantityLength {
         return add(this, other, this.unit);
     }
 
+    public QuantityLength add(QuantityLength other, LengthUnit targetUnit) {
+        if (other == null) {
+            throw new IllegalArgumentException("Operand cannot be null");
+        }
+        if (targetUnit == null) {
+            throw new IllegalArgumentException("Target unit cannot be null");
+        }
+        return add(this, other, targetUnit);
+    }
+
     public static QuantityLength add(QuantityLength l1, QuantityLength l2, LengthUnit targetUnit) {
         if (l1 == null || l2 == null || targetUnit == null) {
             throw new IllegalArgumentException("Operands and target unit cannot be null");

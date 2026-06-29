@@ -439,5 +439,128 @@ class QuantityMeasurementAppTest {
         assertEquals(FEET, result.getUnit());
         assertEquals(0.003, result.getValue(), 1e-6);
     }
+
+    @Test
+    void testAddition_ExplicitTargetUnit_Feet() {
+        QuantityLength l1 = new QuantityLength(1.0, FEET);
+        QuantityLength l2 = new QuantityLength(12.0, INCHES);
+        QuantityLength result = l1.add(l2, FEET);
+        assertEquals(FEET, result.getUnit());
+        assertEquals(2.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testAddition_ExplicitTargetUnit_Inches() {
+        QuantityLength l1 = new QuantityLength(1.0, FEET);
+        QuantityLength l2 = new QuantityLength(12.0, INCHES);
+        QuantityLength result = l1.add(l2, INCHES);
+        assertEquals(INCHES, result.getUnit());
+        assertEquals(24.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testAddition_ExplicitTargetUnit_Yards() {
+        QuantityLength l1 = new QuantityLength(1.0, FEET);
+        QuantityLength l2 = new QuantityLength(12.0, INCHES);
+        QuantityLength result = l1.add(l2, YARDS);
+        assertEquals(YARDS, result.getUnit());
+        assertEquals(2.0 / 3.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testAddition_ExplicitTargetUnit_Centimeters() {
+        QuantityLength l1 = new QuantityLength(1.0, INCHES);
+        QuantityLength l2 = new QuantityLength(1.0, INCHES);
+        QuantityLength result = l1.add(l2, CENTIMETERS);
+        assertEquals(CENTIMETERS, result.getUnit());
+        assertEquals(5.08, result.getValue(), 1e-2);
+    }
+
+    @Test
+    void testAddition_ExplicitTargetUnit_SameAsFirstOperand() {
+        QuantityLength l1 = new QuantityLength(2.0, YARDS);
+        QuantityLength l2 = new QuantityLength(3.0, FEET);
+        QuantityLength result = l1.add(l2, YARDS);
+        assertEquals(YARDS, result.getUnit());
+        assertEquals(3.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testAddition_ExplicitTargetUnit_SameAsSecondOperand() {
+        QuantityLength l1 = new QuantityLength(2.0, YARDS);
+        QuantityLength l2 = new QuantityLength(3.0, FEET);
+        QuantityLength result = l1.add(l2, FEET);
+        assertEquals(FEET, result.getUnit());
+        assertEquals(9.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testAddition_ExplicitTargetUnit_Commutativity() {
+        QuantityLength l1 = new QuantityLength(1.0, FEET);
+        QuantityLength l2 = new QuantityLength(12.0, INCHES);
+        QuantityLength r1 = l1.add(l2, YARDS);
+        QuantityLength r2 = l2.add(l1, YARDS);
+        assertEquals(r1, r2);
+    }
+
+    @Test
+    void testAddition_ExplicitTargetUnit_WithZero() {
+        QuantityLength l1 = new QuantityLength(5.0, FEET);
+        QuantityLength l2 = new QuantityLength(0.0, INCHES);
+        QuantityLength result = l1.add(l2, YARDS);
+        assertEquals(YARDS, result.getUnit());
+        assertEquals(5.0 / 3.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testAddition_ExplicitTargetUnit_NegativeValues() {
+        QuantityLength l1 = new QuantityLength(5.0, FEET);
+        QuantityLength l2 = new QuantityLength(-2.0, FEET);
+        QuantityLength result = l1.add(l2, INCHES);
+        assertEquals(INCHES, result.getUnit());
+        assertEquals(36.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testAddition_ExplicitTargetUnit_NullTargetUnit() {
+        QuantityLength l1 = new QuantityLength(1.0, FEET);
+        QuantityLength l2 = new QuantityLength(12.0, INCHES);
+        assertThrows(IllegalArgumentException.class, () -> l1.add(l2, null));
+    }
+
+    @Test
+    void testAddition_ExplicitTargetUnit_LargeToSmallScale() {
+        QuantityLength l1 = new QuantityLength(1000.0, FEET);
+        QuantityLength l2 = new QuantityLength(500.0, FEET);
+        QuantityLength result = l1.add(l2, INCHES);
+        assertEquals(INCHES, result.getUnit());
+        assertEquals(18000.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testAddition_ExplicitTargetUnit_SmallToLargeScale() {
+        QuantityLength l1 = new QuantityLength(12.0, INCHES);
+        QuantityLength l2 = new QuantityLength(12.0, INCHES);
+        QuantityLength result = l1.add(l2, YARDS);
+        assertEquals(YARDS, result.getUnit());
+        assertEquals(2.0 / 3.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testAddition_ExplicitTargetUnit_AllUnitCombinations() {
+        double sum1 = QuantityLength.add(1.0, YARDS, 3.0, FEET, INCHES);
+        assertEquals(72.0, sum1, 1e-6);
+
+        double sum2 = QuantityLength.add(2.54, CENTIMETERS, 1.0, INCHES, FEET);
+        assertEquals(2.0 / 12.0, sum2, 1e-6);
+    }
+
+    @Test
+    void testAddition_ExplicitTargetUnit_PrecisionTolerance() {
+        QuantityLength l1 = new QuantityLength(1.0, FEET);
+        QuantityLength l2 = new QuantityLength(12.0, INCHES);
+        QuantityLength result = l1.add(l2, YARDS);
+        assertTrue(Math.abs(result.getValue() - 0.666667) < 1e-3);
+    }
 }
 
