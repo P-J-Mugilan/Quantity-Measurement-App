@@ -36,4 +36,43 @@ class QuantityMeasurementAppTest {
         QuantityMeasurementApp.Feet feet = new QuantityMeasurementApp.Feet(1.0);
         assertEquals(feet, feet);
     }
+
+    @Test
+    void testInchesEquality_SameValue() {
+        QuantityMeasurementApp.Inches inches1 = new QuantityMeasurementApp.Inches(1.0);
+        QuantityMeasurementApp.Inches inches2 = new QuantityMeasurementApp.Inches(1.0);
+        assertEquals(inches1, inches2);
+    }
+
+    @Test
+    void testInchesEquality_DifferentValue() {
+        QuantityMeasurementApp.Inches inches1 = new QuantityMeasurementApp.Inches(1.0);
+        QuantityMeasurementApp.Inches inches2 = new QuantityMeasurementApp.Inches(2.0);
+        assertNotEquals(inches1, inches2);
+    }
+
+    @Test
+    void testInchesEquality_NullComparison() {
+        QuantityMeasurementApp.Inches inches = new QuantityMeasurementApp.Inches(1.0);
+        assertNotEquals(null, inches);
+    }
+
+    @Test
+    void testInchesEquality_NonNumericInput() {
+        QuantityMeasurementApp.Inches inches = new QuantityMeasurementApp.Inches(1.0);
+        assertNotEquals("1.0 inch", inches);
+    }
+
+    @Test
+    void testInchesEquality_SameReference() {
+        QuantityMeasurementApp.Inches inches = new QuantityMeasurementApp.Inches(1.0);
+        assertEquals(inches, inches);
+    }
+
+    @Test
+    void testEquality_FeetAndInchesDifferentType() {
+        QuantityMeasurementApp.Feet feet = new QuantityMeasurementApp.Feet(1.0);
+        QuantityMeasurementApp.Inches inches = new QuantityMeasurementApp.Inches(1.0);
+        assertNotEquals(feet, inches);
+    }
 }
