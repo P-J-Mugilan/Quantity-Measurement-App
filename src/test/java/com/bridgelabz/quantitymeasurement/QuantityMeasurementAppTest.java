@@ -562,5 +562,194 @@ class QuantityMeasurementAppTest {
         QuantityLength result = l1.add(l2, YARDS);
         assertTrue(Math.abs(result.getValue() - 0.666667) < 1e-3);
     }
+
+    @Test
+    void testLengthUnitEnum_FeetConstant() {
+        assertEquals(1.0, FEET.getConversionFactor());
+    }
+
+    @Test
+    void testLengthUnitEnum_InchesConstant() {
+        assertEquals(1.0 / 12.0, INCHES.getConversionFactor(), 1e-6);
+    }
+
+    @Test
+    void testLengthUnitEnum_YardsConstant() {
+        assertEquals(3.0, YARDS.getConversionFactor());
+    }
+
+    @Test
+    void testLengthUnitEnum_CentimetersConstant() {
+        assertEquals(0.393701 / 12.0, CENTIMETERS.getConversionFactor(), 1e-6);
+    }
+
+    @Test
+    void testConvertToBaseUnit_FeetToFeet() {
+        assertEquals(5.0, FEET.convertToBaseUnit(5.0), 1e-6);
+    }
+
+    @Test
+    void testConvertToBaseUnit_InchesToFeet() {
+        assertEquals(1.0, INCHES.convertToBaseUnit(12.0), 1e-6);
+    }
+
+    @Test
+    void testConvertToBaseUnit_YardsToFeet() {
+        assertEquals(3.0, YARDS.convertToBaseUnit(1.0), 1e-6);
+    }
+
+    @Test
+    void testConvertToBaseUnit_CentimetersToFeet() {
+        assertEquals(1.0, CENTIMETERS.convertToBaseUnit(30.48), 1e-2);
+    }
+
+    @Test
+    void testConvertFromBaseUnit_FeetToFeet() {
+        assertEquals(2.0, FEET.convertFromBaseUnit(2.0), 1e-6);
+    }
+
+    @Test
+    void testConvertFromBaseUnit_FeetToInches() {
+        assertEquals(12.0, INCHES.convertFromBaseUnit(1.0), 1e-6);
+    }
+
+    @Test
+    void testConvertFromBaseUnit_FeetToYards() {
+        assertEquals(1.0, YARDS.convertFromBaseUnit(3.0), 1e-6);
+    }
+
+    @Test
+    void testConvertFromBaseUnit_FeetToCentimeters() {
+        assertEquals(30.48, CENTIMETERS.convertFromBaseUnit(1.0), 1e-2);
+    }
+
+    @Test
+    void testQuantityLengthRefactored_Equality() {
+        Quantity q1 = new Quantity(1.0, FEET);
+        Quantity q2 = new Quantity(12.0, INCHES);
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void testQuantityLengthRefactored_ConvertTo() {
+        Quantity q1 = new Quantity(1.0, FEET);
+        QuantityLength converted = q1.convertTo(INCHES);
+        assertEquals(INCHES, converted.getUnit());
+        assertEquals(12.0, converted.getValue(), 1e-6);
+    }
+
+    @Test
+    void testQuantityLengthRefactored_Add() {
+        Quantity q1 = new Quantity(1.0, FEET);
+        QuantityLength sum = q1.add(new Quantity(12.0, INCHES));
+        assertEquals(FEET, sum.getUnit());
+        assertEquals(2.0, sum.getValue(), 1e-6);
+    }
+
+    @Test
+    void testQuantityLengthRefactored_AddWithTargetUnit() {
+        Quantity q1 = new Quantity(1.0, FEET);
+        QuantityLength sum = q1.add(new Quantity(12.0, INCHES), YARDS);
+        assertEquals(YARDS, sum.getUnit());
+        assertEquals(2.0 / 3.0, sum.getValue(), 1e-6);
+    }
+
+    @Test
+    void testQuantityLengthRefactored_NullUnit() {
+        assertThrows(IllegalArgumentException.class, () -> new Quantity(1.0, (LengthUnit) null));
+        assertThrows(IllegalArgumentException.class, () -> new Quantity(1.0, (String) null));
+    }
+
+    @Test
+    void testQuantityLengthRefactored_InvalidValue() {
+        assertThrows(IllegalArgumentException.class, () -> new Quantity(Double.NaN, FEET));
+    }
+
+    @Test
+    void testBackwardCompatibility_UC1EqualityTests() {
+        QuantityMeasurementApp.Feet feet1 = new QuantityMeasurementApp.Feet(1.0);
+        QuantityMeasurementApp.Feet feet2 = new QuantityMeasurementApp.Feet(1.0);
+        assertEquals(feet1, feet2);
+    }
+
+    @Test
+    void testBackwardCompatibility_UC5ConversionTests() {
+        double result = QuantityLength.convert(1.0, FEET, INCHES);
+        assertEquals(12.0, result, 1e-6);
+    }
+
+    @Test
+    void testBackwardCompatibility_UC6AdditionTests() {
+        QuantityLength l1 = new QuantityLength(1.0, FEET);
+        QuantityLength l2 = new QuantityLength(12.0, INCHES);
+        QuantityLength result = l1.add(l2);
+        assertEquals(FEET, result.getUnit());
+        assertEquals(2.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testBackwardCompatibility_UC7AdditionWithTargetUnitTests() {
+        QuantityLength l1 = new QuantityLength(1.0, FEET);
+        QuantityLength l2 = new QuantityLength(12.0, INCHES);
+        QuantityLength result = l1.add(l2, YARDS);
+        assertEquals(YARDS, result.getUnit());
+        assertEquals(2.0 / 3.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testArchitecturalScalability_MultipleCategories() {
+        double kilogramsInBase = WeightUnit.KILOGRAMS.convertToBaseUnit(2.5);
+        assertEquals(2500.0, kilogramsInBase, 1e-6);
+
+        double gramsFromBase = WeightUnit.GRAMS.convertFromBaseUnit(2500.0);
+        assertEquals(2500.0, gramsFromBase, 1e-6);
+
+        double tonnesInBase = WeightUnit.TONNES.convertToBaseUnit(1.5);
+        assertEquals(1500000.0, tonnesInBase, 1e-6);
+    }
+
+    @Test
+    void testRoundTripConversion_RefactoredDesign() {
+        double value = 10.0;
+        double toBase = YARDS.convertToBaseUnit(value);
+        double back = YARDS.convertFromBaseUnit(toBase);
+        assertEquals(value, back, 1e-6);
+    }
+
+    @Test
+    void testUnitImmutability() {
+        try {
+            java.lang.reflect.Field field = LengthUnit.class.getField("conversionFactor");
+            assertTrue(java.lang.reflect.Modifier.isFinal(field.getModifiers()));
+        } catch (NoSuchFieldException e) {
+            fail("conversionFactor field not found");
+        }
+    }
+}
+
+enum WeightUnit {
+    GRAMS(1.0),
+    KILOGRAMS(1000.0),
+    TONNES(1000000.0);
+
+    public final double conversionFactor;
+
+    WeightUnit(double conversionFactor) {
+        this.conversionFactor = conversionFactor;
+    }
+
+    public double convertToBaseUnit(double value) {
+        if (!Double.isFinite(value)) {
+            throw new IllegalArgumentException("Value must be a finite number");
+        }
+        return value * this.conversionFactor;
+    }
+
+    public double convertFromBaseUnit(double baseValue) {
+        if (!Double.isFinite(baseValue)) {
+            throw new IllegalArgumentException("Value must be a finite number");
+        }
+        return baseValue / this.conversionFactor;
+    }
 }
 

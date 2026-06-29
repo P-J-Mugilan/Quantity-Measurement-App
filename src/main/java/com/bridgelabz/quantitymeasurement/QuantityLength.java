@@ -35,7 +35,7 @@ public class QuantityLength {
     }
 
     public double getValueInBaseUnit() {
-        return this.value * this.unit.getConversionFactor();
+        return this.unit.convertToBaseUnit(this.value);
     }
 
     public static double convert(double value, LengthUnit source, LengthUnit target) {
@@ -45,8 +45,8 @@ public class QuantityLength {
         if (!Double.isFinite(value)) {
             throw new IllegalArgumentException("Value must be a finite number");
         }
-        double valueInBase = value * source.getConversionFactor();
-        return valueInBase / target.getConversionFactor();
+        double valueInBase = source.convertToBaseUnit(value);
+        return target.convertFromBaseUnit(valueInBase);
     }
 
     public QuantityLength convertTo(LengthUnit targetUnit) {
@@ -89,10 +89,10 @@ public class QuantityLength {
         if (!Double.isFinite(v1) || !Double.isFinite(v2)) {
             throw new IllegalArgumentException("Values must be finite numbers");
         }
-        double v1InBase = v1 * u1.getConversionFactor();
-        double v2InBase = v2 * u2.getConversionFactor();
+        double v1InBase = u1.convertToBaseUnit(v1);
+        double v2InBase = u2.convertToBaseUnit(v2);
         double sumInBase = v1InBase + v2InBase;
-        return sumInBase / target.getConversionFactor();
+        return target.convertFromBaseUnit(sumInBase);
     }
 
     @Override
