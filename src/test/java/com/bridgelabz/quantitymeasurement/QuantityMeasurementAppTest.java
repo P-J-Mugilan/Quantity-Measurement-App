@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static com.bridgelabz.quantitymeasurement.LengthUnit.*;
 import static com.bridgelabz.quantitymeasurement.WeightUnit.*;
 import static com.bridgelabz.quantitymeasurement.VolumeUnit.*;
+import static com.bridgelabz.quantitymeasurement.TemperatureUnit.*;
 
 class QuantityMeasurementAppTest {
 
@@ -1676,6 +1677,256 @@ class QuantityMeasurementAppTest {
     void testFutureOperation_MultiplicationPattern() {
         DoubleBinaryOperator multiply = (left, right) -> left * right;
         assertEquals(50.0, multiply.applyAsDouble(10.0, 5.0), 1e-6);
+    }
+
+    @Test
+    void testTemperatureEquality_CelsiusToCelsius_SameValue() {
+        assertEquals(new Quantity<>(0.0, CELSIUS), new Quantity<>(0.0, CELSIUS));
+    }
+
+    @Test
+    void testTemperatureEquality_FahrenheitToFahrenheit_SameValue() {
+        assertEquals(new Quantity<>(32.0, FAHRENHEIT), new Quantity<>(32.0, FAHRENHEIT));
+    }
+
+    @Test
+    void testTemperatureEquality_KelvinToKelvin_SameValue() {
+        assertEquals(new Quantity<>(273.15, KELVIN), new Quantity<>(273.15, KELVIN));
+    }
+
+    @Test
+    void testTemperatureEquality_CelsiusToFahrenheit_0Celsius32Fahrenheit() {
+        assertEquals(new Quantity<>(0.0, CELSIUS), new Quantity<>(32.0, FAHRENHEIT));
+    }
+
+    @Test
+    void testTemperatureEquality_CelsiusToFahrenheit_100Celsius212Fahrenheit() {
+        assertEquals(new Quantity<>(100.0, CELSIUS), new Quantity<>(212.0, FAHRENHEIT));
+    }
+
+    @Test
+    void testTemperatureEquality_CelsiusToFahrenheit_Negative40Equal() {
+        assertEquals(new Quantity<>(-40.0, CELSIUS), new Quantity<>(-40.0, FAHRENHEIT));
+    }
+
+    @Test
+    void testTemperatureEquality_CelsiusToKelvin_0Celsius273Kelvin() {
+        assertEquals(new Quantity<>(0.0, CELSIUS), new Quantity<>(273.15, KELVIN));
+    }
+
+    @Test
+    void testTemperatureEquality_FahrenheitToKelvin() {
+        assertEquals(new Quantity<>(-459.67, FAHRENHEIT), new Quantity<>(0.0, KELVIN));
+    }
+
+    @Test
+    void testTemperatureEquality_SymmetricProperty() {
+        Quantity<TemperatureUnit> c = new Quantity<>(0.0, CELSIUS);
+        Quantity<TemperatureUnit> f = new Quantity<>(32.0, FAHRENHEIT);
+        assertEquals(c, f);
+        assertEquals(f, c);
+    }
+
+    @Test
+    void testTemperatureEquality_ReflexiveProperty() {
+        Quantity<TemperatureUnit> c = new Quantity<>(100.0, CELSIUS);
+        assertEquals(c, c);
+    }
+
+    @Test
+    void testTemperatureEquality_TransitiveProperty() {
+        Quantity<TemperatureUnit> c = new Quantity<>(0.0, CELSIUS);
+        Quantity<TemperatureUnit> f = new Quantity<>(32.0, FAHRENHEIT);
+        Quantity<TemperatureUnit> k = new Quantity<>(273.15, KELVIN);
+        assertEquals(c, f);
+        assertEquals(f, k);
+        assertEquals(c, k);
+    }
+
+    @Test
+    void testTemperatureConversion_CelsiusToFahrenheit_VariousValues() {
+        assertEquals(122.0, new Quantity<>(50.0, CELSIUS).convertTo(FAHRENHEIT).getValue(), 1e-6);
+        assertEquals(-4.0, new Quantity<>(-20.0, CELSIUS).convertTo(FAHRENHEIT).getValue(), 1e-6);
+    }
+
+    @Test
+    void testTemperatureConversion_FahrenheitToCelsius_VariousValues() {
+        assertEquals(50.0, new Quantity<>(122.0, FAHRENHEIT).convertTo(CELSIUS).getValue(), 1e-6);
+        assertEquals(-20.0, new Quantity<>(-4.0, FAHRENHEIT).convertTo(CELSIUS).getValue(), 1e-6);
+    }
+
+    @Test
+    void testTemperatureConversion_RoundTrip_PreservesValue() {
+        double originalValue = 98.6;
+        double converted = new Quantity<>(originalValue, FAHRENHEIT).convertTo(CELSIUS).getValue();
+        double roundTrip = new Quantity<>(converted, CELSIUS).convertTo(FAHRENHEIT).getValue();
+        assertEquals(originalValue, roundTrip, 1e-6);
+    }
+
+    @Test
+    void testTemperatureConversion_SameUnit() {
+        Quantity<TemperatureUnit> c = new Quantity<>(100.0, CELSIUS);
+        assertEquals(100.0, c.convertTo(CELSIUS).getValue(), 1e-6);
+    }
+
+    @Test
+    void testTemperatureConversion_ZeroValue() {
+        assertEquals(32.0, new Quantity<>(0.0, CELSIUS).convertTo(FAHRENHEIT).getValue(), 1e-6);
+    }
+
+    @Test
+    void testTemperatureConversion_NegativeValues() {
+        assertEquals(-40.0, new Quantity<>(-40.0, CELSIUS).convertTo(FAHRENHEIT).getValue(), 1e-6);
+    }
+
+    @Test
+    void testTemperatureConversion_LargeValues() {
+        assertEquals(1832.0, new Quantity<>(1000.0, CELSIUS).convertTo(FAHRENHEIT).getValue(), 1e-6);
+    }
+
+    @Test
+    void testTemperatureUnsupportedOperation_Add() {
+        Quantity<TemperatureUnit> t1 = new Quantity<>(100.0, CELSIUS);
+        Quantity<TemperatureUnit> t2 = new Quantity<>(50.0, CELSIUS);
+        assertThrows(UnsupportedOperationException.class, () -> t1.add(t2));
+    }
+
+    @Test
+    void testTemperatureUnsupportedOperation_Subtract() {
+        Quantity<TemperatureUnit> t1 = new Quantity<>(100.0, CELSIUS);
+        Quantity<TemperatureUnit> t2 = new Quantity<>(50.0, CELSIUS);
+        assertThrows(UnsupportedOperationException.class, () -> t1.subtract(t2));
+    }
+
+    @Test
+    void testTemperatureUnsupportedOperation_Divide() {
+        Quantity<TemperatureUnit> t1 = new Quantity<>(100.0, CELSIUS);
+        Quantity<TemperatureUnit> t2 = new Quantity<>(50.0, CELSIUS);
+        assertThrows(UnsupportedOperationException.class, () -> t1.divide(t2));
+    }
+
+    @Test
+    void testTemperatureUnsupportedOperation_ErrorMessage() {
+        Quantity<TemperatureUnit> t1 = new Quantity<>(100.0, CELSIUS);
+        Quantity<TemperatureUnit> t2 = new Quantity<>(50.0, CELSIUS);
+        Exception ex1 = assertThrows(UnsupportedOperationException.class, () -> t1.add(t2));
+        Exception ex2 = assertThrows(UnsupportedOperationException.class, () -> t1.subtract(t2));
+        Exception ex3 = assertThrows(UnsupportedOperationException.class, () -> t1.divide(t2));
+        assertEquals("Temperature does not support addition", ex1.getMessage());
+        assertEquals("Temperature does not support subtraction", ex2.getMessage());
+        assertEquals("Temperature does not support division", ex3.getMessage());
+    }
+
+    @Test
+    void testTemperatureVsLengthIncompatibility() {
+        assertNotEquals(new Quantity<>(100.0, CELSIUS), new Quantity<>(100.0, FEET));
+    }
+
+    @Test
+    void testTemperatureVsWeightIncompatibility() {
+        assertNotEquals(new Quantity<>(50.0, CELSIUS), new Quantity<>(50.0, KILOGRAM));
+    }
+
+    @Test
+    void testTemperatureVsVolumeIncompatibility() {
+        assertNotEquals(new Quantity<>(25.0, CELSIUS), new Quantity<>(25.0, LITERS));
+    }
+
+    @Test
+    void testOperationSupportMethods_TemperatureUnitAddition() {
+        assertFalse(CELSIUS.supportsArithmetic());
+    }
+
+    @Test
+    void testOperationSupportMethods_TemperatureUnitDivision() {
+        assertFalse(FAHRENHEIT.supportsArithmetic());
+    }
+
+    @Test
+    void testOperationSupportMethods_LengthUnitAddition() {
+        assertTrue(FEET.supportsArithmetic());
+    }
+
+    @Test
+    void testOperationSupportMethods_WeightUnitDivision() {
+        assertTrue(KILOGRAM.supportsArithmetic());
+    }
+
+    @Test
+    void testIMeasurableInterface_Evolution_BackwardCompatible() {
+        assertTrue(FEET.supportsArithmetic());
+        assertTrue(KILOGRAM.supportsArithmetic());
+        assertTrue(LITERS.supportsArithmetic());
+    }
+
+    @Test
+    void testTemperatureUnit_NonLinearConversion() {
+        assertEquals(32.0, FAHRENHEIT.convertFromBaseUnit(0.0), 1e-6);
+        assertEquals(100.0, CELSIUS.convertToBaseUnit(100.0), 1e-6);
+    }
+
+    @Test
+    void testTemperatureUnit_AllConstants() {
+        assertNotNull(CELSIUS);
+        assertNotNull(FAHRENHEIT);
+        assertNotNull(KELVIN);
+    }
+
+    @Test
+    void testTemperatureUnit_NameMethod() {
+        assertEquals("CELSIUS", CELSIUS.getUnitName());
+        assertEquals("FAHRENHEIT", FAHRENHEIT.getUnitName());
+        assertEquals("KELVIN", KELVIN.getUnitName());
+    }
+
+    @Test
+    void testTemperatureUnit_ConversionFactor() {
+        assertEquals(1.0, CELSIUS.getConversionFactor(), 1e-6);
+    }
+
+    @Test
+    void testTemperatureNullUnitValidation() {
+        assertThrows(IllegalArgumentException.class, () -> new Quantity<>(100.0, (TemperatureUnit) null));
+    }
+
+    @Test
+    void testTemperatureNullOperandValidation_InComparison() {
+        Quantity<TemperatureUnit> t = new Quantity<>(100.0, CELSIUS);
+        assertNotEquals(null, t);
+    }
+
+    @Test
+    void testTemperatureDifferentValuesInequality() {
+        assertNotEquals(new Quantity<>(50.0, CELSIUS), new Quantity<>(100.0, CELSIUS));
+    }
+
+    @Test
+    void testTemperatureEnumImplementsIMeasurable() {
+        assertTrue(CELSIUS instanceof IMeasurable);
+    }
+
+    @Test
+    void testTemperatureDefaultMethodInheritance() {
+        assertTrue(FEET.supportsArithmetic());
+    }
+
+    @Test
+    void testTemperatureCrossUnitAdditionAttempt() {
+        Quantity<TemperatureUnit> t1 = new Quantity<>(0.0, CELSIUS);
+        Quantity<TemperatureUnit> t2 = new Quantity<>(32.0, FAHRENHEIT);
+        assertThrows(UnsupportedOperationException.class, () -> t1.add(t2));
+    }
+
+    @Test
+    void testTemperatureValidateOperationSupport_MethodBehavior() {
+        assertThrows(UnsupportedOperationException.class, () -> CELSIUS.validateOperationSupport("ADD"));
+    }
+
+    @Test
+    void testTemperatureIntegrationWithGenericQuantity() {
+        Quantity<TemperatureUnit> t = new Quantity<>(0.0, CELSIUS);
+        assertEquals(0.0, t.getValue(), 1e-6);
+        assertEquals(CELSIUS, t.getUnit());
     }
 
     @Test
